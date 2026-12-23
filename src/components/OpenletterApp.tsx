@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 
 import { LetterComposer } from '@/components/LetterComposer';
@@ -16,7 +16,6 @@ export function OpenletterApp() {
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
-  const composerRef = useRef<HTMLTextAreaElement | null>(null);
 
   useEffect(() => {
     const unsubscribe = subscribeToLetters(
@@ -50,27 +49,17 @@ export function OpenletterApp() {
 
   const isOwner = Boolean(user && isOwnerEmail(user.email, user.emailVerified));
 
-  function handleComposeClick() {
-    const section = document.getElementById('compose');
-    section?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    window.setTimeout(() => {
-      composerRef.current?.focus();
-    }, 250);
-  }
-
   return (
-    <div id="top" className="min-h-screen bg-[var(--paper-ground)]">
+    <div id="top" className="wall-canvas min-h-screen">
       <Masthead
-        letterCount={loading || wallError ? null : letters.length}
         user={user}
         authReady={authReady || !getFirebaseAuth()}
         authError={authError}
         onAuthError={setAuthError}
-        onComposeClick={handleComposeClick}
       />
 
       <main>
-        <LetterComposer textareaRef={composerRef} />
+        <LetterComposer />
         <LetterWall
           letters={letters}
           loading={loading}
@@ -79,13 +68,10 @@ export function OpenletterApp() {
         />
       </main>
 
-      <footer className="border-t border-[var(--hairline)] bg-[var(--paper-elevated)]">
-        <div className="mx-auto flex max-w-[1200px] flex-col gap-2 px-5 py-8 text-sm text-[var(--ink-muted)] sm:flex-row sm:items-center sm:justify-between sm:px-8">
-          <span className="font-display text-xl text-[var(--ink-primary)]">
-            Openletter
-          </span>
-          <span>Collected for Ismam Hasan Ovi at the close of 2026</span>
-        </div>
+      <footer className="px-5 pt-4 pb-10 text-center">
+        <p className="font-mono-meta text-xs text-[var(--ink-muted)]">
+          december 24, 2026
+        </p>
       </footer>
     </div>
   );

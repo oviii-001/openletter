@@ -20,7 +20,7 @@ describe('LetterComposer', () => {
     fireEvent.change(screen.getByLabelText(/your letter/i), {
       target: { value: 'hi' },
     });
-    fireEvent.click(screen.getByRole('button', { name: /publish letter/i }));
+    fireEvent.click(screen.getByRole('button', { name: /send anonymously/i }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
       /at least 3 characters/i,
@@ -38,6 +38,14 @@ describe('LetterComposer', () => {
       target: { value: 'What book changed 2026 for you?' },
     });
     expect(screen.getByText('31/500')).toBeInTheDocument();
+  });
+
+  it('shuffles a year-end prompt into the composer', () => {
+    render(<LetterComposer />);
+
+    fireEvent.click(screen.getByRole('button', { name: /shuffle prompt/i }));
+    const textarea = screen.getByLabelText(/your letter/i) as HTMLTextAreaElement;
+    expect(textarea.value.length).toBeGreaterThan(10);
   });
 });
 
@@ -77,9 +85,9 @@ describe('LetterWall', () => {
     );
 
     expect(screen.getByText(/Keep building things/i)).toBeInTheDocument();
-    expect(screen.getByText('From Anonymous')).toBeInTheDocument();
+    expect(screen.getByText('Anonymous')).toBeInTheDocument();
     expect(screen.getByText('Ovi replied')).toBeInTheDocument();
-    expect(screen.getByText('From Nadia')).toBeInTheDocument();
+    expect(screen.getByText('Nadia')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /Question \(1\)/i }));
     expect(screen.queryByText(/Keep building things/i)).not.toBeInTheDocument();
@@ -91,6 +99,6 @@ describe('LetterWall', () => {
       <LetterWall letters={[]} loading={false} error={null} isOwner={false} />,
     );
 
-    expect(screen.getByText(/The wall is still blank/i)).toBeInTheDocument();
+    expect(screen.getByText(/Nothing on the wall yet/i)).toBeInTheDocument();
   });
 });

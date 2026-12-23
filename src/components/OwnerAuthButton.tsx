@@ -67,26 +67,22 @@ export function OwnerAuthButton({
   }
 
   if (!authReady) {
-    return (
-      <span className="text-sm text-[var(--ink-muted)]" aria-live="polite">
-        Loading
-      </span>
-    );
+    return null;
   }
 
   if (user) {
     return (
-      <div className="flex items-center gap-3">
-        <span className="text-sm text-[var(--ink-secondary)]">
-          {isOwner ? 'Owner mode' : 'Owner-only controls'}
+      <div className="flex items-center gap-2">
+        <span className="pill-soft rounded-full px-3 py-1.5 text-xs font-medium">
+          {isOwner ? 'Owner mode' : 'View only'}
         </span>
         <button
           type="button"
           onClick={handleSignOut}
           disabled={busy}
-          className="control-flat inline-flex cursor-pointer items-center gap-1.5 border border-[var(--hairline)] bg-[var(--paper-elevated)] px-3 py-1.5 text-sm text-[var(--ink-primary)] hover:border-[var(--ink-primary)] disabled:cursor-not-allowed disabled:opacity-50"
+          className="pill-soft control-flat inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium disabled:cursor-not-allowed disabled:opacity-50"
         >
-          <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+          <LogOut className="h-3 w-3" aria-hidden="true" />
           Sign out
         </button>
       </div>
@@ -98,10 +94,10 @@ export function OwnerAuthButton({
       type="button"
       onClick={handleSignIn}
       disabled={busy}
-      className="control-flat inline-flex cursor-pointer items-center gap-1.5 border border-[var(--hairline)] bg-transparent px-3 py-1.5 text-sm text-[var(--ink-secondary)] hover:border-[var(--ink-primary)] hover:text-[var(--ink-primary)] disabled:cursor-not-allowed disabled:opacity-50"
+      className="pill-soft control-flat inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium disabled:cursor-not-allowed disabled:opacity-50"
     >
-      <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
-      Owner sign in
+      <KeyRound className="h-3 w-3" aria-hidden="true" />
+      Owner
     </button>
   );
 }

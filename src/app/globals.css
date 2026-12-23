@@ -1,50 +1,42 @@
-/* Hallmark v2.0.0 | theme: editorial-zine (custom) | genre: editorial | material: words */
-/* critique: flat paper ground with winter-solstice wash, zero shadows, zero nested cards, single hairline grid */
+/* Hallmark v2.0.0 | theme: solstice-wall (custom) | genre: editorial | material: words */
+/* critique: intimate flat-gradient canvas, organic masonry wall, zero shadows, zero nested cards, zero SaaS chrome */
 @import "tailwindcss";
 
 :root {
-  /* Core paper & ink tokens */
-  --paper-ground: #f6f3ec;
-  --paper-elevated: #fbf9f4;
-  --ink-primary: #171614;
-  --ink-secondary: #4c4842;
-  --ink-muted: #656058;
-  --hairline: #d4cdc0;
-  --hairline-strong: #171614;
+  /* Core ink & ambient canvas */
+  --canvas-base: #f7f0e6;
+  --ink-primary: #1c1917;
+  --ink-secondary: #4e4742;
+  --ink-muted: #6f6760;
+  --ink-on-dark: #fbf7f2;
+  --hairline-soft: rgba(28, 25, 23, 0.11);
+  --pill-bg: rgba(28, 25, 23, 0.055);
+  --pill-bg-hover: rgba(28, 25, 23, 0.1);
 
-  /* Year-end flat gradient washes (warm solstice cream -> amber -> muted dusk) */
-  --gradient-masthead: linear-gradient(
-    132deg,
-    #f6f3ec 0%,
-    #f2e6d0 48%,
-    #e8d5c4 100%
-  );
-  --gradient-accent-band: linear-gradient(
-    90deg,
-    #d66a3c 0%,
-    #b85042 52%,
-    #3d5a6c 100%
-  );
-  --gradient-monogram: linear-gradient(
-    155deg,
-    #263742 0%,
-    #3d5a6c 55%,
-    #8c5a44 100%
-  );
+  /* Soft atmospheric winter-solstice canvas wash (warm cream -> peach -> mist) */
+  --gradient-canvas:
+    radial-gradient(ellipse 80% 55% at 15% 6%, rgba(247, 212, 186, 0.55) 0%, transparent 65%),
+    radial-gradient(ellipse 75% 50% at 88% 12%, rgba(206, 222, 238, 0.52) 0%, transparent 62%),
+    radial-gradient(ellipse 65% 45% at 50% 95%, rgba(236, 206, 210, 0.4) 0%, transparent 65%),
+    linear-gradient(180deg, #f8f1e7 0%, #f3e9df 52%, #eee6e4 100%);
 
-  /* Five flat editorial letter surfaces */
-  --surface-paper: #fbf9f4;
-  --surface-sand: #efe5d1;
-  --surface-sage: #dce4da;
-  --surface-blush: #f0dfd8;
-  --surface-dusk: #dce2e6;
+  /* Flat dark button & monogram gradients */
+  --gradient-ink-pill: linear-gradient(135deg, #1c1917 0%, #342f2b 100%);
+  --gradient-monogram: linear-gradient(145deg, #d87a56 0%, #b5656b 55%, #4a6882 100%);
 
-  /* Category ink accents (accessible on light flat surfaces) */
-  --accent-advice: #24473a;
-  --accent-question: #2a4759;
-  --accent-random: #873a25;
-  --accent-danger: #9e2a2b;
-  --accent-danger-bg: #f6e1e1;
+  /* Five flat-gradient mood surfaces for Letters */
+  --surface-paper: linear-gradient(155deg, #fdfaf4 0%, #f4eadc 100%);
+  --surface-sand: linear-gradient(145deg, #f8dfc4 0%, #efc4a4 100%);
+  --surface-sage: linear-gradient(145deg, #d9eadf 0%, #c1d8cd 100%);
+  --surface-blush: linear-gradient(145deg, #f6d8d4 0%, #eac0c5 100%);
+  --surface-dusk: linear-gradient(145deg, #d6e2ef 0%, #c0d1e6 100%);
+
+  /* Semantic inks */
+  --accent-advice: #214a3b;
+  --accent-question: #264863;
+  --accent-random: #7a382c;
+  --accent-danger: #9a292b;
+  --accent-danger-bg: rgba(154, 41, 43, 0.09);
 
   /* Typography */
   --font-display: var(--font-instrument-serif), "Georgia", serif;
@@ -53,10 +45,9 @@
 }
 
 @theme inline {
-  --color-ground: var(--paper-ground);
+  --color-ground: var(--canvas-base);
   --color-ink: var(--ink-primary);
   --color-muted: var(--ink-muted);
-  --color-hairline: var(--hairline);
   --font-sans: var(--font-body);
   --font-serif: var(--font-display);
   --font-mono: var(--font-mono);
@@ -65,13 +56,16 @@
 html,
 body {
   overflow-x: clip;
-  background-color: var(--paper-ground);
+  background-color: var(--canvas-base);
   color: var(--ink-primary);
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
 }
 
-/* Instant keyboard focus indicator */
+.wall-canvas {
+  background: var(--gradient-canvas);
+}
+
 :focus-visible {
   outline: 2px solid var(--ink-primary);
   outline-offset: 2px;
@@ -88,36 +82,51 @@ body {
   font-family: var(--font-mono);
 }
 
-.masthead-wash {
-  background: var(--gradient-masthead);
-}
-
-.accent-rule-gradient {
-  background: var(--gradient-accent-band);
-}
-
 .monogram-wash {
   background: var(--gradient-monogram);
 }
 
+.btn-ink {
+  background: var(--gradient-ink-pill);
+  color: var(--ink-on-dark);
+}
+
+.pill-soft {
+  background-color: var(--pill-bg);
+  color: var(--ink-secondary);
+}
+
+.pill-soft:hover {
+  background-color: var(--pill-bg-hover);
+  color: var(--ink-primary);
+}
+
+.hairline-t {
+  border-top: 1px solid var(--hairline-soft);
+}
+
+.hairline-b {
+  border-bottom: 1px solid var(--hairline-soft);
+}
+
 .letter-surface-paper {
-  background-color: var(--surface-paper);
+  background: var(--surface-paper);
 }
 
 .letter-surface-sand {
-  background-color: var(--surface-sand);
+  background: var(--surface-sand);
 }
 
 .letter-surface-sage {
-  background-color: var(--surface-sage);
+  background: var(--surface-sage);
 }
 
 .letter-surface-blush {
-  background-color: var(--surface-blush);
+  background: var(--surface-blush);
 }
 
 .letter-surface-dusk {
-  background-color: var(--surface-dusk);
+  background: var(--surface-dusk);
 }
 
 .category-ink-advice {
@@ -134,15 +143,21 @@ body {
 
 .control-flat {
   transition-property: background-color, color, border-color, opacity, transform;
-  transition-duration: 140ms;
+  transition-duration: 150ms;
   transition-timing-function: ease-out;
+}
+
+.control-flat:active {
+  transform: scale(0.98);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .control-flat {
     transition: none;
   }
-
+  .control-flat:active {
+    transform: none;
+  }
   html {
     scroll-behavior: auto;
   }
