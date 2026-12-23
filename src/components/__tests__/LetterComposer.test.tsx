@@ -67,7 +67,7 @@ describe('NoteTile', () => {
     commentCount: 2,
   };
 
-  it('renders note body, reactions, comment count, anonymous fallback, and reply band', () => {
+  it('renders note body, love count, comment count, anonymous fallback, and reply band', () => {
     render(<NoteTile letter={repliedLetter} isOwner={false} />);
 
     expect(screen.getByText(/Keep building things/i)).toBeInTheDocument();
@@ -75,21 +75,18 @@ describe('NoteTile', () => {
     expect(screen.getByText(/Means a lot/i)).toBeInTheDocument();
     expect(screen.getByText('ovi')).toBeInTheDocument();
     expect(screen.getByText('3')).toBeInTheDocument();
-    expect(screen.getByText('1')).toBeInTheDocument();
     expect(screen.getByText('2')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /add reaction/i })).not.toBeInTheDocument();
     expect(screen.queryByText(/advice/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/question/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/random/i)).not.toBeInTheDocument();
   });
 
-  it('opens reaction picker, toggles heart optimistically, and opens comments inline', () => {
+  it('toggles love react optimistically and opens comments inline', () => {
     render(<NoteTile letter={repliedLetter} isOwner={false} />);
 
     fireEvent.click(screen.getByRole('button', { name: /react with love/i }));
     expect(screen.getByText('4')).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole('button', { name: /add reaction/i }));
-    expect(screen.getByRole('group', { name: /choose a reaction/i })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /toggle comments/i }));
     expect(screen.getByPlaceholderText(/write a comment/i)).toBeInTheDocument();
