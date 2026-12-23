@@ -13,7 +13,6 @@
   --border-subtle: rgba(255, 255, 255, 0.09);
   --border-strong: rgba(255, 255, 255, 0.18);
   --border-hairline: rgba(255, 255, 255, 0.07);
-  --mask-opaque: #ffffff;
 
   /* Interactive ripple grid tokens */
   --cell-border: rgba(255, 255, 255, 0.075);
@@ -119,11 +118,6 @@ body {
   border: 1px solid var(--border-subtle);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-}
-
-.ripple-mask {
-  mask-image: linear-gradient(to bottom, var(--mask-opaque) 28%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to bottom, var(--mask-opaque) 28%, transparent 100%);
 }
 
 @keyframes cell-ripple {

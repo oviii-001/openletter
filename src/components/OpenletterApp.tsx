@@ -139,9 +139,20 @@ export function OpenletterApp() {
           </section>
         </main>
 
-        <footer className="mt-16 border-t border-[var(--border-hairline)] pt-6">
-          <p className="font-mono-meta text-xs text-[var(--ink-muted)]">
+        <footer className="mt-16 flex flex-col gap-2 border-t border-[var(--border-hairline)] pt-6 text-xs sm:flex-row sm:items-center sm:justify-between">
+          <p className="font-mono-meta text-[var(--ink-muted)]">
             openletter, december 24, 2026
+          </p>
+          <p className="font-mono-meta text-[var(--ink-muted)]">
+            made by{' '}
+            <a
+              href="https://ismam-hasan-ovi.web.app/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="control-flat text-[var(--ink-secondary)] underline-offset-4 hover:text-[var(--ink-primary)] hover:underline"
+            >
+              Ismam Hasan Ovi
+            </a>
           </p>
         </footer>
       </div>

@@ -3,6 +3,7 @@ import {
   collection,
   deleteDoc,
   doc,
+  limit,
   onSnapshot,
   orderBy,
   query,
@@ -29,35 +30,7 @@ export const LETTER_BODY_MAX = 500;
 export const SENDER_ALIAS_MAX = 32;
 export const REPLY_BODY_MIN = 1;
 export const REPLY_BODY_MAX = 500;
-
-export const CATEGORY_META: Record<
-  LetterCategory,
-  { label: string; prompt: string }
-> = {
-  advice: {
-    label: 'Advice',
-    prompt: 'Something to carry into 2027.',
-  },
-  question: {
-    label: 'Question',
-    prompt: 'Ask anything before the year closes.',
-  },
-  random: {
-    label: 'Random',
-    prompt: 'A note, memory, or stray thought.',
-  },
-};
-
-export const SURFACE_META: Record<
-  LetterSurface,
-  { label: string; cssVar: string }
-> = {
-  paper: { label: 'Paper', cssVar: 'var(--surface-paper)' },
-  sand: { label: 'Sand', cssVar: 'var(--surface-sand)' },
-  sage: { label: 'Sage', cssVar: 'var(--surface-sage)' },
-  blush: { label: 'Blush', cssVar: 'var(--surface-blush)' },
-  dusk: { label: 'Dusk', cssVar: 'var(--surface-dusk)' },
-};
+export const WALL_QUERY_LIMIT = 100;
 
 export const createLetterSchema = z.object({
   body: z
@@ -198,6 +171,7 @@ export function subscribeToLetters(
   const lettersQuery = query(
     collection(db, LETTERS_COLLECTION),
     orderBy('createdAt', 'desc'),
+    limit(WALL_QUERY_LIMIT),
   );
 
   return onSnapshot(

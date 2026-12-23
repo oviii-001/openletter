@@ -34,7 +34,11 @@ export function OwnerAuthButton({
     setBusy(true);
     onAuthError(null);
     try {
-      await signInWithPopup(auth, createGoogleProvider());
+      const credential = await signInWithPopup(auth, createGoogleProvider());
+      if (!isOwnerEmail(credential.user.email, credential.user.emailVerified)) {
+        await signOut(auth);
+        onAuthError('Owner account only.');
+      }
     } catch (error) {
       const code =
         typeof error === 'object' && error !== null && 'code' in error

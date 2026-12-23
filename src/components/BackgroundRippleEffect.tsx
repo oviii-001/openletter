@@ -9,8 +9,8 @@ interface BackgroundRippleEffectProps {
 }
 
 export function BackgroundRippleEffect({
-  rows = 14,
-  cols = 28,
+  rows = 24,
+  cols = 38,
   cellSize = 56,
 }: BackgroundRippleEffectProps) {
   const [clickedCell, setClickedCell] = useState<{
@@ -53,12 +53,12 @@ export function BackgroundRippleEffect({
   return (
     <div
       aria-hidden="true"
-      className="ripple-mask pointer-events-none fixed inset-x-0 top-0 z-0 h-[560px] overflow-hidden"
+      className="pointer-events-none fixed inset-0 z-0 h-screen w-screen overflow-hidden"
     >
-      <div className="flex h-full w-full items-start justify-center">
+      <div className="flex h-full w-full items-center justify-center">
         <div
           ref={gridRef}
-          className="relative"
+          className="relative shrink-0"
           style={{
             display: 'grid',
             gridTemplateColumns: `repeat(${cols}, ${cellSize}px)`,
