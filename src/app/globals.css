@@ -1,26 +1,153 @@
+/* Hallmark v2.0.0 | theme: editorial-zine (custom) | genre: editorial | material: words */
+/* critique: flat paper ground with winter-solstice wash, zero shadows, zero nested cards, single hairline grid */
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Core paper & ink tokens */
+  --paper-ground: #f6f3ec;
+  --paper-elevated: #fbf9f4;
+  --ink-primary: #171614;
+  --ink-secondary: #4c4842;
+  --ink-muted: #656058;
+  --hairline: #d4cdc0;
+  --hairline-strong: #171614;
+
+  /* Year-end flat gradient washes (warm solstice cream -> amber -> muted dusk) */
+  --gradient-masthead: linear-gradient(
+    132deg,
+    #f6f3ec 0%,
+    #f2e6d0 48%,
+    #e8d5c4 100%
+  );
+  --gradient-accent-band: linear-gradient(
+    90deg,
+    #d66a3c 0%,
+    #b85042 52%,
+    #3d5a6c 100%
+  );
+  --gradient-monogram: linear-gradient(
+    155deg,
+    #263742 0%,
+    #3d5a6c 55%,
+    #8c5a44 100%
+  );
+
+  /* Five flat editorial letter surfaces */
+  --surface-paper: #fbf9f4;
+  --surface-sand: #efe5d1;
+  --surface-sage: #dce4da;
+  --surface-blush: #f0dfd8;
+  --surface-dusk: #dce2e6;
+
+  /* Category ink accents (accessible on light flat surfaces) */
+  --accent-advice: #24473a;
+  --accent-question: #2a4759;
+  --accent-random: #873a25;
+  --accent-danger: #9e2a2b;
+  --accent-danger-bg: #f6e1e1;
+
+  /* Typography */
+  --font-display: var(--font-instrument-serif), "Georgia", serif;
+  --font-body: var(--font-plus-jakarta-sans), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-ground: var(--paper-ground);
+  --color-ink: var(--ink-primary);
+  --color-muted: var(--ink-muted);
+  --color-hairline: var(--hairline);
+  --font-sans: var(--font-body);
+  --font-serif: var(--font-display);
+  --font-mono: var(--font-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+html,
+body {
+  overflow-x: clip;
+  background-color: var(--paper-ground);
+  color: var(--ink-primary);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Instant keyboard focus indicator */
+:focus-visible {
+  outline: 2px solid var(--ink-primary);
+  outline-offset: 2px;
+  transition: none;
+}
+
+.font-display {
+  font-family: var(--font-display);
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
+.font-mono-meta {
+  font-family: var(--font-mono);
+}
+
+.masthead-wash {
+  background: var(--gradient-masthead);
+}
+
+.accent-rule-gradient {
+  background: var(--gradient-accent-band);
+}
+
+.monogram-wash {
+  background: var(--gradient-monogram);
+}
+
+.letter-surface-paper {
+  background-color: var(--surface-paper);
+}
+
+.letter-surface-sand {
+  background-color: var(--surface-sand);
+}
+
+.letter-surface-sage {
+  background-color: var(--surface-sage);
+}
+
+.letter-surface-blush {
+  background-color: var(--surface-blush);
+}
+
+.letter-surface-dusk {
+  background-color: var(--surface-dusk);
+}
+
+.category-ink-advice {
+  color: var(--accent-advice);
+}
+
+.category-ink-question {
+  color: var(--accent-question);
+}
+
+.category-ink-random {
+  color: var(--accent-random);
+}
+
+.control-flat {
+  transition-property: background-color, color, border-color, opacity, transform;
+  transition-duration: 140ms;
+  transition-timing-function: ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .control-flat {
+    transition: none;
+  }
+
+  html {
+    scroll-behavior: auto;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+html {
+  scroll-behavior: smooth;
 }

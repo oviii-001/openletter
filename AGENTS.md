@@ -1,17 +1,34 @@
-<!-- BEGIN:nextjs-agent-rules -->
+# Openletter
 
-## This is NOT the Next.js you know
+Year-end anonymous message wall for **Ismam Hasan Ovi** (December 24, 2026). Visitors post anonymous advice, questions, or random notes that publish immediately to a public editorial wall; only the owner (`ismamhasanovi@gmail.com`) can reply or remove spam.
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+## Stack
 
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+- **Framework:** Next.js (App Router), React 19, TypeScript (`strict: true`)
+- **Styling:** Tailwind CSS v4 + CSS custom properties in `src/app/globals.css`
+- **Validation:** Zod
+- **Backend:** Firebase Cloud Firestore + Firebase Auth (Google Sign-In)
+- **Testing:** Vitest + React Testing Library + jsdom
 
-<!-- END:nextjs-agent-rules -->
+## Commands
 
-<!-- BEGIN:nextjs-agent-upgrade -->
+- `npm run dev` — start local dev server
+- `npm run lint` — run ESLint
+- `npm test` — run Vitest unit & component tests
+- `npm run build` — production build & type-check
 
-## Next.js upgrade reminders
+## UI Constraints
 
-Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+- **Editorial zine aesthetic:** flat color blocks, subtle year-end gradients, crisp `1px` hairlines.
+- **Strictly forbidden:** `box-shadow`, Tailwind `shadow-*`/`drop-shadow-*`, elevation layers, nested bordered cards, purple-to-blue gradients.
+- All secrets live in `.env.local` (never committed). Keep `.env.example` in sync with required env vars.
 
-<!-- END:nextjs-agent-upgrade -->
+## Agent skills
+
+### Issue tracker
+
+GitHub Issues on `oviii-001/openletter` (via `gh` CLI). See `docs/agents/issue-tracker.md`.
+
+### Domain docs
+
+Single-context layout (`GLOSSARY.md` and `docs/adr/` at the repo root). See `docs/agents/domain.md`.
