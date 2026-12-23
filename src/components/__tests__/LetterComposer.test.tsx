@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { CreateNoteForm } from '@/components/CreateNoteForm';
-import { MessageThread } from '@/components/MessageThread';
+import { NoteTile } from '@/components/NoteTile';
 import type { Letter } from '@/lib/letters';
 
 vi.mock('@/lib/letters', async (importOriginal) => {
@@ -45,7 +45,7 @@ describe('CreateNoteForm', () => {
   });
 });
 
-describe('MessageThread', () => {
+describe('NoteTile', () => {
   const repliedLetter: Letter = {
     id: '1',
     body: 'Keep building things that feel calm and honest.',
@@ -59,8 +59,8 @@ describe('MessageThread', () => {
     },
   };
 
-  it('renders incoming anonymous bubble and outbound reply bubble', () => {
-    render(<MessageThread letter={repliedLetter} isOwner={false} />);
+  it('renders note body, anonymous fallback, and attached reply band', () => {
+    render(<NoteTile letter={repliedLetter} isOwner={false} />);
 
     expect(screen.getByText(/Keep building things/i)).toBeInTheDocument();
     expect(screen.getByText('Anonymous')).toBeInTheDocument();
@@ -72,7 +72,7 @@ describe('MessageThread', () => {
   });
 
   it('shows owner reply and delete controls only when isOwner is true', () => {
-    render(<MessageThread letter={repliedLetter} isOwner={true} />);
+    render(<NoteTile letter={repliedLetter} isOwner={true} />);
 
     expect(screen.getByRole('button', { name: /edit reply/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /delete note/i })).toBeInTheDocument();

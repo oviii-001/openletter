@@ -13,12 +13,12 @@ import {
   type Letter,
 } from '@/lib/letters';
 
-interface MessageThreadProps {
+interface NoteTileProps {
   letter: Letter;
   isOwner: boolean;
 }
 
-export function MessageThread({ letter, isOwner }: MessageThreadProps) {
+export function NoteTile({ letter, isOwner }: NoteTileProps) {
   const [replyOpen, setReplyOpen] = useState(false);
   const [replyDraft, setReplyDraft] = useState(letter.reply?.body ?? '');
   const [savingReply, setSavingReply] = useState(false);
@@ -79,25 +79,24 @@ export function MessageThread({ letter, isOwner }: MessageThreadProps) {
   }
 
   return (
-    <article className="thread-divider flex flex-col gap-4 py-6">
-      {/* Incoming anonymous bubble */}
-      <div className="mr-auto flex max-w-[88%] flex-col gap-1.5">
-        <div className="bubble-incoming rounded-t-[1.15rem] rounded-r-[1.15rem] rounded-bl-[0.25rem] px-4 py-3">
-          <p className="whitespace-pre-wrap break-words text-[14px] leading-relaxed text-[var(--ink-primary)]">
-            {letter.body}
-          </p>
-        </div>
+    <article className="note-tile control-flat mb-4 break-inside-avoid overflow-hidden rounded-2xl">
+      <div className="p-5">
+        <p className="whitespace-pre-wrap break-words text-[15px] leading-relaxed text-[var(--ink-primary)]">
+          {letter.body}
+        </p>
 
-        <div className="flex flex-wrap items-center gap-3 pl-1.5">
-          <span className="font-mono-meta text-[11px] text-[var(--ink-muted)]">
-            {formatSenderAlias(letter.senderAlias)}
-          </span>
-          <time className="font-mono-meta text-[11px] text-[var(--ink-muted)]">
-            {formatLetterTimestamp(letter.createdAt)}
-          </time>
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-3">
+            <span className="font-mono-meta text-[11px] text-[var(--ink-secondary)]">
+              {formatSenderAlias(letter.senderAlias)}
+            </span>
+            <time className="font-mono-meta text-[11px] text-[var(--ink-muted)]">
+              {formatLetterTimestamp(letter.createdAt)}
+            </time>
+          </div>
 
           {isOwner && !replyOpen && !confirmingDelete ? (
-            <>
+            <div className="flex items-center gap-3">
               <button
                 type="button"
                 onClick={openReply}
@@ -116,58 +115,71 @@ export function MessageThread({ letter, isOwner }: MessageThreadProps) {
               >
                 delete
               </button>
-            </>
+            </div>
           ) : null}
         </div>
+
+        {actionError && !replyOpen && !confirmingDelete ? (
+          <p role="alert" className="mt-3 text-xs text-[var(--accent-danger)]">
+            {actionError}
+          </p>
+        ) : null}
       </div>
 
-      {/* Inline owner delete confirmation */}
-      {confirmingDelete ? (
-        <div className="flex items-center gap-3 pl-1.5 text-xs">
-          <span className="text-[var(--accent-danger)]">Remove this note?</span>
-          <button
-            type="button"
-            onClick={handleDelete}
-            disabled={deleting}
-            className="control-flat cursor-pointer rounded-full bg-[var(--accent-danger)] px-3 py-1 font-medium text-[var(--canvas-bg)] disabled:opacity-50"
-          >
-            {deleting ? 'Removing' : 'Confirm'}
-          </button>
-          <button
-            type="button"
-            onClick={() => setConfirmingDelete(false)}
-            disabled={deleting}
-            className="control-flat cursor-pointer text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
-          >
-            Cancel
-          </button>
-        </div>
-      ) : null}
-
-      {/* Outbound reply bubble */}
-      {letter.reply && !replyOpen ? (
-        <div className="ml-auto flex max-w-[88%] flex-col items-end gap-1.5">
-          <div className="bubble-reply rounded-t-[1.15rem] rounded-l-[1.15rem] rounded-br-[0.25rem] px-4 py-3 text-left">
-            <p className="whitespace-pre-wrap break-words text-[14px] leading-relaxed text-[var(--ink-primary)]">
-              {letter.reply.body}
-            </p>
-          </div>
-          <div className="flex items-center gap-3 pr-1.5">
-            <span className="font-mono-meta text-[11px] text-[var(--ink-secondary)]">
+      {/* Attached flat accent reply band (same tile, never a nested card) */}
+      {letter.reply && !replyOpen && !confirmingDelete ? (
+        <div className="note-reply-band px-5 py-4">
+          <p className="whitespace-pre-wrap break-words text-[14px] leading-relaxed text-[var(--ink-primary)]">
+            {letter.reply.body}
+          </p>
+          <div className="mt-2.5 flex items-center justify-between gap-2">
+            <span className="font-mono-meta text-[11px] text-[var(--ink-primary)]">
               ovi
             </span>
-            <time className="font-mono-meta text-[11px] text-[var(--ink-muted)]">
+            <time className="font-mono-meta text-[11px] text-[var(--ink-secondary)]">
               {formatLetterTimestamp(letter.reply.repliedAt)}
             </time>
           </div>
         </div>
       ) : null}
 
-      {/* Inline reply form for owner */}
+      {/* Inline owner delete confirmation band */}
+      {confirmingDelete ? (
+        <div className="border-t border-[var(--border-hairline)] bg-[var(--accent-danger-bg)] px-5 py-3">
+          <div className="flex items-center justify-between gap-3 text-xs">
+            <span className="text-[var(--accent-danger)]">Remove this note?</span>
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={handleDelete}
+                disabled={deleting}
+                className="control-flat cursor-pointer rounded-full bg-[var(--accent-danger)] px-3 py-1 font-medium text-[var(--canvas-bg)] disabled:opacity-50"
+              >
+                {deleting ? 'Removing' : 'Confirm'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmingDelete(false)}
+                disabled={deleting}
+                className="control-flat cursor-pointer text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+          {actionError ? (
+            <p role="alert" className="mt-2 text-xs text-[var(--accent-danger)]">
+              {actionError}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+
+      {/* Inline owner reply form band */}
       {replyOpen ? (
         <form
           onSubmit={handleSaveReply}
-          className="composer-surface ml-auto w-full max-w-[88%] rounded-2xl p-3.5"
+          className="border-t border-[var(--border-hairline)] px-5 py-4"
         >
           <label
             htmlFor={`reply-${letter.id}`}
@@ -184,14 +196,19 @@ export function MessageThread({ letter, isOwner }: MessageThreadProps) {
             placeholder="Write your reply..."
             className="mt-1.5 w-full resize-none bg-transparent text-sm leading-relaxed text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:outline-none"
           />
-          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-hairline)] pt-2.5">
+          {actionError ? (
+            <p role="alert" className="mt-2 text-xs text-[var(--accent-danger)]">
+              {actionError}
+            </p>
+          ) : null}
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-3">
               <button
                 type="submit"
                 disabled={savingReply}
                 className="btn-accent control-flat cursor-pointer rounded-full px-3.5 py-1 text-xs font-semibold disabled:opacity-50"
               >
-                {savingReply ? 'Saving' : 'Reply'}
+                {savingReply ? 'Saving' : 'Save'}
               </button>
               <button
                 type="button"
@@ -217,12 +234,6 @@ export function MessageThread({ letter, isOwner }: MessageThreadProps) {
             ) : null}
           </div>
         </form>
-      ) : null}
-
-      {actionError ? (
-        <p role="alert" className="text-xs text-[var(--accent-danger)]">
-          {actionError}
-        </p>
       ) : null}
     </article>
   );
