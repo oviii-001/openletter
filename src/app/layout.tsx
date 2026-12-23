@@ -45,7 +45,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      data-accent="sky"
+      data-accent="red"
       className={`${geistSans.variable} ${geistMono.variable}`}
       style={{ colorScheme: 'dark' }}
     >

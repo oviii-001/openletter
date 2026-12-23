@@ -18,6 +18,14 @@
   --cell-border: rgba(255, 255, 255, 0.075);
   --cell-fill: rgba(255, 255, 255, 0.02);
 
+  /* Red primary theme palette tokens */
+  --red-solid: #e63946;
+  --red-gradient: linear-gradient(135deg, #dc2626 0%, #f43f5e 100%);
+  --red-band: linear-gradient(135deg, #3d0f16 0%, #5c1620 100%);
+  --red-band-border: rgba(244, 63, 94, 0.3);
+  --red-ink-on-btn: #fff5f5;
+  --red-ripple-bg: rgba(230, 57, 70, 0.24);
+
   /* Sky theme palette tokens */
   --sky-solid: #00b9ff;
   --sky-gradient: linear-gradient(135deg, #00b9ff 0%, #3dd4ff 100%);
@@ -34,21 +42,13 @@
   --sage-ink-on-btn: #071911;
   --sage-ripple-bg: rgba(105, 185, 138, 0.22);
 
-  /* Rose theme palette tokens */
-  --rose-solid: #ef7d81;
-  --rose-gradient: linear-gradient(135deg, #e56b6f 0%, #f49b9e 100%);
-  --rose-band: linear-gradient(135deg, #421b20 0%, #5c252b 100%);
-  --rose-band-border: rgba(239, 125, 129, 0.26);
-  --rose-ink-on-btn: #1c090b;
-  --rose-ripple-bg: rgba(239, 125, 129, 0.22);
-
-  /* Active accent defaults (sky) */
-  --accent-solid: var(--sky-solid);
-  --accent-gradient: var(--sky-gradient);
-  --accent-band: var(--sky-band);
-  --accent-band-border: var(--sky-band-border);
-  --accent-ink-on-btn: var(--sky-ink-on-btn);
-  --cell-ripple-bg: var(--sky-ripple-bg);
+  /* Active accent defaults (red) */
+  --accent-solid: var(--red-solid);
+  --accent-gradient: var(--red-gradient);
+  --accent-band: var(--red-band);
+  --accent-band-border: var(--red-band-border);
+  --accent-ink-on-btn: var(--red-ink-on-btn);
+  --cell-ripple-bg: var(--red-ripple-bg);
 
   /* Feedback */
   --accent-danger: #f27477;
@@ -58,6 +58,15 @@
   --font-display: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
   --font-body: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+:root[data-accent="red"] {
+  --accent-solid: var(--red-solid);
+  --accent-gradient: var(--red-gradient);
+  --accent-band: var(--red-band);
+  --accent-band-border: var(--red-band-border);
+  --accent-ink-on-btn: var(--red-ink-on-btn);
+  --cell-ripple-bg: var(--red-ripple-bg);
 }
 
 :root[data-accent="sky"] {
@@ -76,15 +85,6 @@
   --accent-band-border: var(--sage-band-border);
   --accent-ink-on-btn: var(--sage-ink-on-btn);
   --cell-ripple-bg: var(--sage-ripple-bg);
-}
-
-:root[data-accent="rose"] {
-  --accent-solid: var(--rose-solid);
-  --accent-gradient: var(--rose-gradient);
-  --accent-band: var(--rose-band);
-  --accent-band-border: var(--rose-band-border);
-  --accent-ink-on-btn: var(--rose-ink-on-btn);
-  --cell-ripple-bg: var(--rose-ripple-bg);
 }
 
 @theme inline {
@@ -167,16 +167,16 @@ body {
   opacity: 0.92;
 }
 
+.swatch-red {
+  background-color: var(--red-solid);
+}
+
 .swatch-sky {
   background-color: var(--sky-solid);
 }
 
 .swatch-sage {
   background-color: var(--sage-solid);
-}
-
-.swatch-rose {
-  background-color: var(--rose-solid);
 }
 
 .control-flat {

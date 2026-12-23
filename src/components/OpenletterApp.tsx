@@ -17,7 +17,7 @@ export function OpenletterApp() {
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
-  const [accent, setAccent] = useState<AccentTheme>('sky');
+  const [accent, setAccent] = useState<AccentTheme>('red');
 
   useEffect(() => {
     document.documentElement.setAttribute('data-accent', accent);

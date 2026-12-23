@@ -5,12 +5,12 @@ import type { User } from 'firebase/auth';
 
 import { OwnerAuthButton } from '@/components/OwnerAuthButton';
 
-export type AccentTheme = 'sky' | 'sage' | 'rose';
+export type AccentTheme = 'red' | 'sky' | 'sage';
 
 const ACCENT_OPTIONS: ReadonlyArray<{ id: AccentTheme; label: string }> = [
+  { id: 'red', label: 'Red theme' },
   { id: 'sky', label: 'Sky theme' },
   { id: 'sage', label: 'Sage theme' },
-  { id: 'rose', label: 'Rose theme' },
 ];
 
 interface FloatingHeaderProps {
