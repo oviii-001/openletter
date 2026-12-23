@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import type { User } from 'firebase/auth';
-import { Check, Link2 } from 'lucide-react';
 
 import { OwnerAuthButton } from '@/components/OwnerAuthButton';
 
@@ -20,7 +19,6 @@ export function Masthead({
   authError,
   onAuthError,
 }: MastheadProps) {
-  const [portraitFailed, setPortraitFailed] = useState(false);
   const [copied, setCopied] = useState(false);
 
   async function handleCopyLink() {
@@ -34,19 +32,14 @@ export function Masthead({
   }
 
   return (
-    <header className="mx-auto max-w-[1120px] px-5 pt-5 pb-7 sm:px-8 sm:pt-6">
-      <div className="flex items-center justify-end gap-2">
+    <header className="mx-auto max-w-[1140px] px-5 pt-6 pb-8 sm:px-8 sm:pt-8">
+      <div className="flex items-center justify-end gap-5">
         <button
           type="button"
           onClick={handleCopyLink}
-          className="pill-soft control-flat inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium"
+          className="control-flat cursor-pointer font-mono-meta text-xs text-[var(--ink-canvas-muted)] underline-offset-4 hover:text-[var(--ink-canvas)] hover:underline"
         >
-          {copied ? (
-            <Check className="h-3 w-3" aria-hidden="true" />
-          ) : (
-            <Link2 className="h-3 w-3" aria-hidden="true" />
-          )}
-          {copied ? 'Copied' : 'Copy link'}
+          {copied ? 'copied' : 'copy link'}
         </button>
 
         <OwnerAuthButton
@@ -59,37 +52,38 @@ export function Masthead({
       {authError ? (
         <p
           role="alert"
-          className="mx-auto mt-4 max-w-md rounded-2xl bg-[var(--accent-danger-bg)] px-4 py-2.5 text-center text-xs text-[var(--accent-danger)]"
+          className="mt-4 max-w-md rounded-2xl bg-[var(--accent-danger-bg)] px-4 py-2.5 text-xs text-[var(--ink-canvas)]"
         >
           {authError}
         </p>
       ) : null}
 
-      <div className="mx-auto mt-5 flex max-w-lg flex-col items-center text-center sm:mt-7">
-        <div className="relative h-16 w-16 overflow-hidden rounded-full monogram-wash">
-          {!portraitFailed ? (
-            <Image
-              src="/images/ovi-portrait.jpg"
-              alt="Ismam Hasan Ovi"
-              fill
-              sizes="64px"
-              unoptimized
-              className="object-cover object-top"
-              onError={() => setPortraitFailed(true)}
-            />
-          ) : (
-            <span className="flex h-full w-full items-center justify-center font-display text-3xl leading-none text-[var(--ink-on-dark)]">
-              O
-            </span>
-          )}
+      <div className="mt-6 grid grid-cols-1 items-end gap-8 md:mt-8 md:grid-cols-12">
+        <div className="min-w-0 md:col-span-8">
+          <p className="font-mono-meta text-xs text-[var(--ink-canvas-muted)]">
+            dec 24, 2026
+          </p>
+          <h1 className="font-display mt-3 text-[clamp(3.6rem,9vw,6.8rem)] leading-[0.9] font-normal text-[var(--ink-canvas)]">
+            openletter
+          </h1>
+          <p className="mt-5 max-w-[38ch] text-base leading-relaxed text-[var(--ink-canvas-soft)] sm:text-lg">
+            2026 is almost over. leave me a note before it goes.
+          </p>
         </div>
 
-        <h1 className="font-display mt-4 text-5xl leading-[0.95] font-normal text-[var(--ink-primary)] sm:text-6xl">
-          Openletter
-        </h1>
-        <p className="mt-2.5 text-sm text-[var(--ink-secondary)]">
-          for Ismam Hasan Ovi, before 2026 ends
-        </p>
+        <div className="md:col-span-4 md:justify-self-end">
+          <div className="relative aspect-[4/5] w-44 overflow-hidden rounded-2xl sm:w-52 md:w-56">
+            <Image
+              src="/images/ovi-1.jpg"
+              alt="Ismam Hasan Ovi"
+              fill
+              sizes="(max-width: 768px) 208px, 224px"
+              priority
+              unoptimized
+              className="object-cover object-top"
+            />
+          </div>
+        </div>
       </div>
     </header>
   );

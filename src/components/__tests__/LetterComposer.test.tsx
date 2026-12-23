@@ -17,35 +17,35 @@ describe('LetterComposer', () => {
   it('shows validation error when submitting fewer than 3 characters', async () => {
     render(<LetterComposer />);
 
-    fireEvent.change(screen.getByLabelText(/your letter/i), {
+    fireEvent.change(screen.getByLabelText(/your note/i), {
       target: { value: 'hi' },
     });
-    fireEvent.click(screen.getByRole('button', { name: /send anonymously/i }));
+    fireEvent.click(screen.getByRole('button', { name: /leave it/i }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
       /at least 3 characters/i,
     );
   });
 
-  it('updates live character counter and toggles category', () => {
+  it('updates live character counter and mood tone selection', () => {
     render(<LetterComposer />);
 
-    const questionBtn = screen.getByRole('button', { name: 'Question' });
-    fireEvent.click(questionBtn);
-    expect(questionBtn).toHaveAttribute('aria-pressed', 'true');
+    const duskBtn = screen.getByRole('button', { name: /dusk tone/i });
+    fireEvent.click(duskBtn);
+    expect(duskBtn).toHaveAttribute('aria-pressed', 'true');
 
-    fireEvent.change(screen.getByLabelText(/your letter/i), {
-      target: { value: 'What book changed 2026 for you?' },
+    fireEvent.change(screen.getByLabelText(/your note/i), {
+      target: { value: 'Hope 2027 treats you kindly.' },
     });
-    expect(screen.getByText('31/500')).toBeInTheDocument();
+    expect(screen.getByText('28/500')).toBeInTheDocument();
   });
 
-  it('shuffles a year-end prompt into the composer', () => {
+  it('does not show category tags or filters in the composer', () => {
     render(<LetterComposer />);
 
-    fireEvent.click(screen.getByRole('button', { name: /shuffle prompt/i }));
-    const textarea = screen.getByLabelText(/your letter/i) as HTMLTextAreaElement;
-    expect(textarea.value.length).toBeGreaterThan(10);
+    expect(screen.queryByText(/advice/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/question/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/random/i)).not.toBeInTheDocument();
   });
 });
 
@@ -65,8 +65,8 @@ describe('LetterWall', () => {
     },
     {
       id: '2',
-      body: 'Favorite memory from this year?',
-      category: 'question',
+      body: 'Still glad we met this year.',
+      category: 'random',
       senderAlias: 'Nadia',
       surface: 'dusk',
       createdAt: new Date(Date.now() - 3600_000),
@@ -74,7 +74,7 @@ describe('LetterWall', () => {
     },
   ];
 
-  it('renders letters, anonymous fallback, replies, and filters by category', () => {
+  it('renders notes, anonymous fallback, replies, and personal photos with no filters or category labels', () => {
     render(
       <LetterWall
         letters={sampleLetters}
@@ -86,19 +86,19 @@ describe('LetterWall', () => {
 
     expect(screen.getByText(/Keep building things/i)).toBeInTheDocument();
     expect(screen.getByText('Anonymous')).toBeInTheDocument();
-    expect(screen.getByText('Ovi replied')).toBeInTheDocument();
+    expect(screen.getByText('ovi')).toBeInTheDocument();
     expect(screen.getByText('Nadia')).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole('button', { name: /Question \(1\)/i }));
-    expect(screen.queryByText(/Keep building things/i)).not.toBeInTheDocument();
-    expect(screen.getByText(/Favorite memory/i)).toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: /filter/i })).not.toBeInTheDocument();
+    expect(screen.queryByText(/advice/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/question/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/random/i)).not.toBeInTheDocument();
   });
 
-  it('shows empty state when wall has no letters', () => {
+  it('shows quiet empty state when wall has no notes', () => {
     render(
       <LetterWall letters={[]} loading={false} error={null} isOwner={false} />,
     );
 
-    expect(screen.getByText(/Nothing on the wall yet/i)).toBeInTheDocument();
+    expect(screen.getByText(/the wall is quiet/i)).toBeInTheDocument();
   });
 });

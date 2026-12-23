@@ -1,42 +1,42 @@
-/* Hallmark v2.0.0 | theme: solstice-wall (custom) | genre: editorial | material: words */
-/* critique: intimate flat-gradient canvas, organic masonry wall, zero shadows, zero nested cards, zero SaaS chrome */
+/* Hallmark v2.0.0 | theme: midnight-anthology (custom) | genre: editorial | material: photo */
+/* critique: matte warm-espresso canvas, real personal photography woven into masonry, luminous flat-gradient slabs, zero shadows, zero filters, zero app chrome */
 @import "tailwindcss";
 
 :root {
-  /* Core ink & ambient canvas */
-  --canvas-base: #f7f0e6;
-  --ink-primary: #1c1917;
-  --ink-secondary: #4e4742;
-  --ink-muted: #6f6760;
-  --ink-on-dark: #fbf7f2;
-  --hairline-soft: rgba(28, 25, 23, 0.11);
-  --pill-bg: rgba(28, 25, 23, 0.055);
-  --pill-bg-hover: rgba(28, 25, 23, 0.1);
+  /* Moody warm-espresso gallery ground & light inks */
+  --canvas-base: #11100f;
+  --ink-canvas: #f2ebe1;
+  --ink-canvas-soft: rgba(242, 235, 225, 0.72);
+  --ink-canvas-muted: rgba(242, 235, 225, 0.46);
+  --ink-on-slab: #1a1715;
+  --ink-on-slab-soft: rgba(26, 23, 21, 0.68);
+  --ink-on-slab-muted: rgba(26, 23, 21, 0.5);
+  --hairline-slab: rgba(26, 23, 21, 0.14);
+  --hairline-canvas: rgba(242, 235, 225, 0.12);
 
-  /* Soft atmospheric winter-solstice canvas wash (warm cream -> peach -> mist) */
+  /* Ambient matte gallery wash (warm burnt-amber + muted slate-dusk) */
   --gradient-canvas:
-    radial-gradient(ellipse 80% 55% at 15% 6%, rgba(247, 212, 186, 0.55) 0%, transparent 65%),
-    radial-gradient(ellipse 75% 50% at 88% 12%, rgba(206, 222, 238, 0.52) 0%, transparent 62%),
-    radial-gradient(ellipse 65% 45% at 50% 95%, rgba(236, 206, 210, 0.4) 0%, transparent 65%),
-    linear-gradient(180deg, #f8f1e7 0%, #f3e9df 52%, #eee6e4 100%);
+    radial-gradient(ellipse 70% 50% at 14% 8%, rgba(168, 108, 68, 0.22) 0%, transparent 65%),
+    radial-gradient(ellipse 65% 45% at 88% 18%, rgba(84, 114, 138, 0.2) 0%, transparent 62%),
+    radial-gradient(ellipse 55% 40% at 50% 96%, rgba(142, 92, 96, 0.14) 0%, transparent 65%),
+    linear-gradient(180deg, #131110 0%, #100f0e 52%, #131112 100%);
 
-  /* Flat dark button & monogram gradients */
-  --gradient-ink-pill: linear-gradient(135deg, #1c1917 0%, #342f2b 100%);
-  --gradient-monogram: linear-gradient(145deg, #d87a56 0%, #b5656b 55%, #4a6882 100%);
+  /* Five painterly flat-gradient letter slabs */
+  --surface-paper: linear-gradient(155deg, #f5eee2 0%, #e7dac6 100%);
+  --surface-sand: linear-gradient(145deg, #f3cfa9 0%, #e4ad82 100%);
+  --surface-sage: linear-gradient(145deg, #cadfd2 0%, #aac7b8 100%);
+  --surface-blush: linear-gradient(145deg, #efd0cb 0%, #dea9b1 100%);
+  --surface-dusk: linear-gradient(145deg, #c6d6e8 0%, #a8bed8 100%);
 
-  /* Five flat-gradient mood surfaces for Letters */
-  --surface-paper: linear-gradient(155deg, #fdfaf4 0%, #f4eadc 100%);
-  --surface-sand: linear-gradient(145deg, #f8dfc4 0%, #efc4a4 100%);
-  --surface-sage: linear-gradient(145deg, #d9eadf 0%, #c1d8cd 100%);
-  --surface-blush: linear-gradient(145deg, #f6d8d4 0%, #eac0c5 100%);
-  --surface-dusk: linear-gradient(145deg, #d6e2ef 0%, #c0d1e6 100%);
+  /* Flat dark action button */
+  --btn-slab-bg: #1a1715;
+  --btn-slab-fg: #f5eee2;
+  --btn-slab-hover: #2f2a27;
 
-  /* Semantic inks */
-  --accent-advice: #214a3b;
-  --accent-question: #264863;
-  --accent-random: #7a382c;
-  --accent-danger: #9a292b;
-  --accent-danger-bg: rgba(154, 41, 43, 0.09);
+  /* Danger ink */
+  --accent-danger: #8f2326;
+  --accent-danger-bg: rgba(143, 35, 38, 0.12);
+  --accent-ok: #1f4d3d;
 
   /* Typography */
   --font-display: var(--font-instrument-serif), "Georgia", serif;
@@ -46,8 +46,7 @@
 
 @theme inline {
   --color-ground: var(--canvas-base);
-  --color-ink: var(--ink-primary);
-  --color-muted: var(--ink-muted);
+  --color-ink: var(--ink-canvas);
   --font-sans: var(--font-body);
   --font-serif: var(--font-display);
   --font-mono: var(--font-mono);
@@ -57,7 +56,7 @@ html,
 body {
   overflow-x: clip;
   background-color: var(--canvas-base);
-  color: var(--ink-primary);
+  color: var(--ink-canvas);
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
 }
@@ -67,9 +66,13 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--ink-primary);
+  outline: 2px solid var(--ink-canvas);
   outline-offset: 2px;
   transition: none;
+}
+
+.slab-focus :focus-visible {
+  outline-color: var(--ink-on-slab);
 }
 
 .font-display {
@@ -82,31 +85,12 @@ body {
   font-family: var(--font-mono);
 }
 
-.monogram-wash {
-  background: var(--gradient-monogram);
+.hairline-slab-t {
+  border-top: 1px solid var(--hairline-slab);
 }
 
-.btn-ink {
-  background: var(--gradient-ink-pill);
-  color: var(--ink-on-dark);
-}
-
-.pill-soft {
-  background-color: var(--pill-bg);
-  color: var(--ink-secondary);
-}
-
-.pill-soft:hover {
-  background-color: var(--pill-bg-hover);
-  color: var(--ink-primary);
-}
-
-.hairline-t {
-  border-top: 1px solid var(--hairline-soft);
-}
-
-.hairline-b {
-  border-bottom: 1px solid var(--hairline-soft);
+.hairline-canvas-t {
+  border-top: 1px solid var(--hairline-canvas);
 }
 
 .letter-surface-paper {
@@ -129,16 +113,13 @@ body {
   background: var(--surface-dusk);
 }
 
-.category-ink-advice {
-  color: var(--accent-advice);
+.btn-slab {
+  background-color: var(--btn-slab-bg);
+  color: var(--btn-slab-fg);
 }
 
-.category-ink-question {
-  color: var(--accent-question);
-}
-
-.category-ink-random {
-  color: var(--accent-random);
+.btn-slab:hover {
+  background-color: var(--btn-slab-hover);
 }
 
 .control-flat {

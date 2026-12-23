@@ -1,10 +1,8 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { MessageSquareReply, Trash2 } from 'lucide-react';
 
 import {
-  CATEGORY_META,
   clearLetterReply,
   deleteLetter,
   formatLetterTimestamp,
@@ -78,116 +76,107 @@ export function LetterItem({ letter, isOwner }: LetterItemProps) {
     try {
       await deleteLetter(letter.id);
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : 'Could not delete letter.');
+      setActionError(err instanceof Error ? err.message : 'Could not remove note.');
       setDeleting(false);
     }
   }
 
   return (
     <article
-      className={`letter-surface-${letter.surface} mb-4 break-inside-avoid rounded-[28px] p-6`}
+      className={`slab-focus letter-surface-${letter.surface} mb-5 break-inside-avoid rounded-2xl p-6 text-[var(--ink-on-slab)] sm:p-7`}
     >
-      <div className="flex items-center justify-between gap-3">
-        <span
-          className={`category-ink-${letter.category} text-xs font-medium lowercase`}
-        >
-          {CATEGORY_META[letter.category].label.toLowerCase()}
-        </span>
-        <time className="font-mono-meta text-[11px] text-[var(--ink-muted)]">
-          {formatLetterTimestamp(letter.createdAt)}
-        </time>
-      </div>
-
       <p
-        className={`mt-4 whitespace-pre-wrap break-words text-[var(--ink-primary)] ${
+        className={`whitespace-pre-wrap break-words text-[var(--ink-on-slab)] ${
           isShortNote
-            ? 'font-display text-[1.75rem] leading-[1.2] sm:text-[1.95rem]'
-            : 'text-[15.5px] leading-[1.65]'
+            ? 'font-display text-[1.9rem] leading-[1.16] sm:text-[2.1rem]'
+            : 'text-[15.5px] leading-[1.68]'
         }`}
       >
         {letter.body}
       </p>
 
-      <div className="mt-5 flex items-center justify-between gap-3">
-        <span className="text-xs text-[var(--ink-secondary)]">
+      <div className="mt-6 flex items-center justify-between gap-3">
+        <span className="text-xs text-[var(--ink-on-slab-soft)]">
           {formatSenderAlias(letter.senderAlias)}
         </span>
 
-        {isOwner && !replyOpen && !confirmingDelete ? (
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={openReplyEditor}
-              className="control-flat inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-[var(--ink-primary)] underline-offset-4 hover:underline"
-            >
-              <MessageSquareReply className="h-3.5 w-3.5" aria-hidden="true" />
-              {letter.reply ? 'Edit reply' : 'Reply'}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setActionError(null);
-                setConfirmingDelete(true);
-              }}
-              aria-label="Delete letter"
-              className="control-flat inline-flex cursor-pointer items-center gap-1 text-xs text-[var(--ink-muted)] hover:text-[var(--accent-danger)]"
-            >
-              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-              Delete
-            </button>
-          </div>
-        ) : null}
+        <time className="font-mono-meta text-[11px] text-[var(--ink-on-slab-muted)]">
+          {formatLetterTimestamp(letter.createdAt)}
+        </time>
       </div>
 
+      {isOwner && !replyOpen && !confirmingDelete ? (
+        <div className="hairline-slab-t mt-4 flex items-center gap-4 pt-3">
+          <button
+            type="button"
+            onClick={openReplyEditor}
+            className="control-flat cursor-pointer font-mono-meta text-[11px] text-[var(--ink-on-slab-soft)] underline-offset-4 hover:text-[var(--ink-on-slab)] hover:underline"
+          >
+            {letter.reply ? 'edit reply' : 'reply'}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setActionError(null);
+              setConfirmingDelete(true);
+            }}
+            aria-label="Delete letter"
+            className="control-flat cursor-pointer font-mono-meta text-[11px] text-[var(--ink-on-slab-muted)] hover:text-[var(--accent-danger)]"
+          >
+            remove
+          </button>
+        </div>
+      ) : null}
+
       {confirmingDelete ? (
-        <div className="hairline-t mt-4 flex flex-wrap items-center justify-between gap-2 pt-3">
+        <div className="hairline-slab-t mt-4 flex items-center justify-between gap-2 pt-3">
           <span className="text-xs text-[var(--accent-danger)]">
-            Remove permanently?
+            remove permanently?
           </span>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={handleDelete}
               disabled={deleting}
-              className="control-flat cursor-pointer rounded-full bg-[var(--accent-danger)] px-3 py-1 text-xs font-medium text-[var(--ink-on-dark)] disabled:opacity-50"
+              className="control-flat cursor-pointer rounded-full bg-[var(--accent-danger)] px-3 py-1 text-xs font-medium text-[var(--btn-slab-fg)] disabled:opacity-50"
             >
-              {deleting ? 'Deleting' : 'Confirm'}
+              {deleting ? 'removing' : 'confirm'}
             </button>
             <button
               type="button"
               onClick={() => setConfirmingDelete(false)}
               disabled={deleting}
-              className="pill-soft control-flat cursor-pointer rounded-full px-3 py-1 text-xs font-medium"
+              className="control-flat cursor-pointer text-xs text-[var(--ink-on-slab-soft)] hover:text-[var(--ink-on-slab)]"
             >
-              Cancel
+              cancel
             </button>
           </div>
         </div>
       ) : null}
 
       {letter.reply && !replyOpen ? (
-        <div className="hairline-t mt-4 pt-4">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-[var(--ink-primary)]">
-              Ovi replied
+        <div className="hairline-slab-t mt-5 pt-4">
+          <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-[var(--ink-on-slab-soft)]">
+            {letter.reply.body}
+          </p>
+          <div className="mt-2.5 flex items-center justify-between gap-2">
+            <span className="font-mono-meta text-[11px] text-[var(--ink-on-slab)]">
+              ovi
             </span>
-            <time className="font-mono-meta text-[11px] text-[var(--ink-muted)]">
+            <time className="font-mono-meta text-[11px] text-[var(--ink-on-slab-muted)]">
               {formatLetterTimestamp(letter.reply.repliedAt)}
             </time>
           </div>
-          <p className="mt-1.5 whitespace-pre-wrap break-words text-sm leading-relaxed text-[var(--ink-secondary)]">
-            {letter.reply.body}
-          </p>
         </div>
       ) : null}
 
       {replyOpen ? (
-        <form onSubmit={handleSaveReply} className="hairline-t mt-4 pt-4">
+        <form onSubmit={handleSaveReply} className="hairline-slab-t mt-5 pt-4">
           <label
             htmlFor={`reply-${letter.id}`}
-            className="block text-xs font-semibold text-[var(--ink-primary)]"
+            className="font-mono-meta block text-[11px] text-[var(--ink-on-slab-soft)]"
           >
-            Reply as Ovi
+            reply as ovi
           </label>
           <textarea
             id={`reply-${letter.id}`}
@@ -195,17 +184,17 @@ export function LetterItem({ letter, isOwner }: LetterItemProps) {
             maxLength={REPLY_BODY_MAX}
             value={replyDraft}
             onChange={(event) => setReplyDraft(event.target.value)}
-            placeholder="Write your reply..."
-            className="mt-1.5 w-full resize-none bg-transparent text-sm leading-relaxed text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:outline-none"
+            placeholder="write back..."
+            className="mt-2 w-full resize-none bg-transparent text-sm leading-relaxed text-[var(--ink-on-slab)] placeholder:text-[var(--ink-on-slab-muted)] focus:outline-none"
           />
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-3">
               <button
                 type="submit"
                 disabled={savingReply}
-                className="btn-ink control-flat cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-medium disabled:opacity-50"
+                className="btn-slab control-flat cursor-pointer rounded-full px-3.5 py-1 text-xs font-medium disabled:opacity-50"
               >
-                {savingReply ? 'Saving' : 'Save'}
+                {savingReply ? 'saving' : 'save'}
               </button>
               <button
                 type="button"
@@ -214,9 +203,9 @@ export function LetterItem({ letter, isOwner }: LetterItemProps) {
                   setActionError(null);
                 }}
                 disabled={savingReply}
-                className="pill-soft control-flat cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-medium"
+                className="control-flat cursor-pointer text-xs text-[var(--ink-on-slab-soft)] hover:text-[var(--ink-on-slab)]"
               >
-                Cancel
+                cancel
               </button>
             </div>
             {letter.reply ? (
@@ -224,9 +213,9 @@ export function LetterItem({ letter, isOwner }: LetterItemProps) {
                 type="button"
                 onClick={handleClearReply}
                 disabled={savingReply}
-                className="control-flat cursor-pointer text-xs text-[var(--ink-muted)] hover:text-[var(--accent-danger)]"
+                className="control-flat cursor-pointer text-xs text-[var(--ink-on-slab-muted)] hover:text-[var(--accent-danger)]"
               >
-                Remove
+                delete reply
               </button>
             ) : null}
           </div>

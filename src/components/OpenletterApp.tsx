@@ -68,9 +68,9 @@ export function OpenletterApp() {
         />
       </main>
 
-      <footer className="px-5 pt-4 pb-10 text-center">
-        <p className="font-mono-meta text-xs text-[var(--ink-muted)]">
-          december 24, 2026
+      <footer className="hairline-canvas-t mx-auto max-w-[1140px] px-5 py-8 sm:px-8">
+        <p className="font-mono-meta text-xs text-[var(--ink-canvas-muted)]">
+          openletter 2026
         </p>
       </footer>
     </div>

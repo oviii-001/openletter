@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import { signInWithPopup, signOut, type User } from 'firebase/auth';
-import { KeyRound, LogOut } from 'lucide-react';
 
 import {
   createGoogleProvider,
@@ -28,7 +27,7 @@ export function OwnerAuthButton({
   async function handleSignIn() {
     const auth = getFirebaseAuth();
     if (!auth) {
-      onAuthError('Firebase Auth is not configured in .env.local.');
+      onAuthError('Firebase Auth is not configured.');
       return;
     }
 
@@ -72,18 +71,17 @@ export function OwnerAuthButton({
 
   if (user) {
     return (
-      <div className="flex items-center gap-2">
-        <span className="pill-soft rounded-full px-3 py-1.5 text-xs font-medium">
-          {isOwner ? 'Owner mode' : 'View only'}
+      <div className="flex items-center gap-4">
+        <span className="font-mono-meta text-xs text-[var(--ink-canvas-soft)]">
+          {isOwner ? 'owner' : 'guest'}
         </span>
         <button
           type="button"
           onClick={handleSignOut}
           disabled={busy}
-          className="pill-soft control-flat inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium disabled:cursor-not-allowed disabled:opacity-50"
+          className="control-flat cursor-pointer font-mono-meta text-xs text-[var(--ink-canvas-muted)] underline-offset-4 hover:text-[var(--ink-canvas)] hover:underline disabled:opacity-50"
         >
-          <LogOut className="h-3 w-3" aria-hidden="true" />
-          Sign out
+          sign out
         </button>
       </div>
     );
@@ -94,10 +92,9 @@ export function OwnerAuthButton({
       type="button"
       onClick={handleSignIn}
       disabled={busy}
-      className="pill-soft control-flat inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium disabled:cursor-not-allowed disabled:opacity-50"
+      className="control-flat cursor-pointer font-mono-meta text-xs text-[var(--ink-canvas-muted)] underline-offset-4 hover:text-[var(--ink-canvas)] hover:underline disabled:opacity-50"
     >
-      <KeyRound className="h-3 w-3" aria-hidden="true" />
-      Owner
+      ovi
     </button>
   );
 }

@@ -26,22 +26,22 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'Openletter — Closing out 2026',
+  title: 'openletter, dec 2026',
   description:
-    'An open anonymous wall for Ismam Hasan Ovi. Leave advice, a question, or a note before 2026 ends.',
+    '2026 is almost over. Leave Ismam Hasan Ovi an anonymous note on the open wall.',
   openGraph: {
-    title: 'Openletter — Closing out 2026',
+    title: 'openletter, dec 2026',
     description:
-      'Leave Ismam Hasan Ovi an anonymous piece of advice, a question, or a random note on the live 2026 wall.',
+      '2026 is almost over. Leave Ismam Hasan Ovi an anonymous note on the open wall.',
     type: 'website',
     locale: 'en_US',
-    siteName: 'Openletter',
+    siteName: 'openletter',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Openletter — Closing out 2026',
+    title: 'openletter, dec 2026',
     description:
-      'Leave Ismam Hasan Ovi an anonymous piece of advice, a question, or a random note on the live 2026 wall.',
+      '2026 is almost over. Leave Ismam Hasan Ovi an anonymous note on the open wall.',
   },
 };
 
