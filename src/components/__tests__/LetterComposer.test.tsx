@@ -1,8 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { ComposeModal } from '@/components/ComposeModal';
-import { SpatialBoard } from '@/components/SpatialBoard';
+import { CreateNoteForm } from '@/components/CreateNoteForm';
+import { MessageThread } from '@/components/MessageThread';
 import type { Letter } from '@/lib/letters';
 
 vi.mock('@/lib/letters', async (importOriginal) => {
@@ -13,26 +13,22 @@ vi.mock('@/lib/letters', async (importOriginal) => {
   };
 });
 
-describe('ComposeModal', () => {
+describe('CreateNoteForm', () => {
   it('shows validation error when submitting fewer than 3 characters', async () => {
-    render(<ComposeModal open={true} onClose={vi.fn()} />);
+    render(<CreateNoteForm />);
 
     fireEvent.change(screen.getByLabelText(/your note/i), {
       target: { value: 'hi' },
     });
-    fireEvent.click(screen.getByRole('button', { name: /leave it/i }));
+    fireEvent.click(screen.getByRole('button', { name: /send anonymously/i }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
       /at least 3 characters/i,
     );
   });
 
-  it('updates live character counter and mood tone selection', () => {
-    render(<ComposeModal open={true} onClose={vi.fn()} />);
-
-    const duskBtn = screen.getByRole('button', { name: /dusk tone/i });
-    fireEvent.click(duskBtn);
-    expect(duskBtn).toHaveAttribute('aria-pressed', 'true');
+  it('updates live character counter', () => {
+    render(<CreateNoteForm />);
 
     fireEvent.change(screen.getByLabelText(/your note/i), {
       target: { value: 'Hope 2027 treats you kindly.' },
@@ -41,7 +37,7 @@ describe('ComposeModal', () => {
   });
 
   it('does not show category labels or filters', () => {
-    render(<ComposeModal open={true} onClose={vi.fn()} />);
+    render(<CreateNoteForm />);
 
     expect(screen.queryByText(/advice/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/question/i)).not.toBeInTheDocument();
@@ -49,63 +45,36 @@ describe('ComposeModal', () => {
   });
 });
 
-describe('SpatialBoard', () => {
-  const sampleLetters: Letter[] = [
-    {
-      id: '1',
-      body: 'Keep building things that feel calm and honest.',
-      category: 'advice',
-      senderAlias: '',
-      surface: 'sand',
-      createdAt: new Date(Date.now() - 120_000),
-      reply: {
-        body: 'Means a lot. Carrying that into 2027.',
-        repliedAt: new Date(Date.now() - 60_000),
-      },
+describe('MessageThread', () => {
+  const repliedLetter: Letter = {
+    id: '1',
+    body: 'Keep building things that feel calm and honest.',
+    category: 'random',
+    senderAlias: '',
+    surface: 'paper',
+    createdAt: new Date(Date.now() - 120_000),
+    reply: {
+      body: 'Means a lot. Carrying that into 2027.',
+      repliedAt: new Date(Date.now() - 60_000),
     },
-    {
-      id: '2',
-      body: 'Still glad we met this year.',
-      category: 'random',
-      senderAlias: 'Nadia',
-      surface: 'dusk',
-      createdAt: new Date(Date.now() - 3600_000),
-      reply: null,
-    },
-  ];
+  };
 
-  it('renders notes, anonymous fallback, replies, and personal photos with no filters', () => {
-    render(
-      <SpatialBoard
-        letters={sampleLetters}
-        loading={false}
-        error={null}
-        layoutMode="tidy"
-        onSelectLetter={vi.fn()}
-      />,
-    );
+  it('renders incoming anonymous bubble and outbound reply bubble', () => {
+    render(<MessageThread letter={repliedLetter} isOwner={false} />);
 
     expect(screen.getByText(/Keep building things/i)).toBeInTheDocument();
     expect(screen.getByText('Anonymous')).toBeInTheDocument();
+    expect(screen.getByText(/Means a lot/i)).toBeInTheDocument();
     expect(screen.getByText('ovi')).toBeInTheDocument();
-    expect(screen.getByText('Nadia')).toBeInTheDocument();
-    expect(screen.queryByRole('group', { name: /filter/i })).not.toBeInTheDocument();
     expect(screen.queryByText(/advice/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/question/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/random/i)).not.toBeInTheDocument();
   });
 
-  it('shows quiet empty state when wall has no notes', () => {
-    render(
-      <SpatialBoard
-        letters={[]}
-        loading={false}
-        error={null}
-        layoutMode="tidy"
-        onSelectLetter={vi.fn()}
-      />,
-    );
+  it('shows owner reply and delete controls only when isOwner is true', () => {
+    render(<MessageThread letter={repliedLetter} isOwner={true} />);
 
-    expect(screen.getByText(/the wall is quiet/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /edit reply/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /delete note/i })).toBeInTheDocument();
   });
 });

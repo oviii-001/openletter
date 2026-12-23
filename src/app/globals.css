@@ -1,190 +1,195 @@
-/* Hallmark v2.0.0 | theme: spatial-wall (custom) | genre: editorial | material: photo */
-/* critique: full-viewport matte dot-grid spatial wall with cursor-reactive ambient wash, draggable flat-gradient notes & real Google Photos, floating flat dock, zero shadows, zero nested cards */
+/* Hallmark v2.0.0 | theme: blindsay-obsidian (custom) | genre: editorial | material: photo */
+/* critique: obsidian ripple-grid canvas inspired by blindsay, Geist typography, flat accent-gradient reply bubbles, real Google Photos strip, zero shadows, zero nested cards, zero filters */
 @import "tailwindcss";
 
 :root {
-  /* Matte obsidian gallery canvas */
-  --canvas-base: #0e0d0c;
-  --dot-color: rgba(242, 235, 225, 0.085);
-  --glow-amber: rgba(214, 138, 86, 0.16);
-  --glow-dusk: rgba(96, 128, 158, 0.08);
-  --glow-rose: rgba(162, 106, 98, 0.1);
-  --cursor-x: 52%;
-  --cursor-y: 38%;
+  /* Obsidian ground & crisp neutral ramp */
+  --canvas-bg: #080808;
+  --surface-panel: #111113;
+  --bubble-in: #18181c;
+  --ink-primary: #eeecea;
+  --ink-secondary: #a8a49e;
+  --ink-muted: #78746e;
+  --border-subtle: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.18);
+  --border-hairline: rgba(255, 255, 255, 0.065);
+  --mask-opaque: #ffffff;
 
-  /* Canvas inks */
-  --ink-canvas: #f3ece2;
-  --ink-canvas-soft: rgba(243, 236, 226, 0.72);
-  --ink-canvas-muted: rgba(243, 236, 226, 0.46);
+  /* Interactive ripple grid tokens */
+  --cell-border: rgba(255, 255, 255, 0.075);
+  --cell-fill: rgba(255, 255, 255, 0.02);
 
-  /* Slab inks */
-  --ink-on-slab: #191614;
-  --ink-on-slab-soft: rgba(25, 22, 20, 0.68);
-  --ink-on-slab-muted: rgba(25, 22, 20, 0.48);
-  --hairline-slab: rgba(25, 22, 20, 0.14);
+  /* Sky theme palette tokens */
+  --sky-solid: #00b9ff;
+  --sky-gradient: linear-gradient(135deg, #00b9ff 0%, #3dd4ff 100%);
+  --sky-bubble: linear-gradient(135deg, #0a3c54 0%, #0e5875 100%);
+  --sky-bubble-border: rgba(56, 211, 255, 0.28);
+  --sky-ink-on-btn: #04131a;
+  --sky-ripple-bg: rgba(0, 185, 255, 0.2);
 
-  /* Floating flat frosted dock */
-  --dock-bg: rgba(20, 18, 17, 0.8);
-  --dock-border: rgba(243, 236, 226, 0.13);
-  --dock-primary-bg: #f3ece2;
-  --dock-primary-fg: #141211;
-  --dock-primary-hover: #ffffff;
-  --dock-ghost-hover: rgba(243, 236, 226, 0.1);
+  /* Sage theme palette tokens */
+  --sage-solid: #69b98a;
+  --sage-gradient: linear-gradient(135deg, #59ae7d 0%, #83cfa2 100%);
+  --sage-bubble: linear-gradient(135deg, #163d2c 0%, #1f543d 100%);
+  --sage-bubble-border: rgba(105, 185, 138, 0.3);
+  --sage-ink-on-btn: #071911;
+  --sage-ripple-bg: rgba(105, 185, 138, 0.22);
 
-  /* Five painterly flat-gradient note surfaces */
-  --surface-paper: linear-gradient(155deg, #f6efe3 0%, #e7d9c4 100%);
-  --surface-sand: linear-gradient(145deg, #f4cfa6 0%, #e4ac80 100%);
-  --surface-sage: linear-gradient(145deg, #cae0d2 0%, #a9c7b7 100%);
-  --surface-blush: linear-gradient(145deg, #f1cfca 0%, #dfa8b0 100%);
-  --surface-dusk: linear-gradient(145deg, #c6d7ea 0%, #a6bdd8 100%);
+  /* Rose theme palette tokens */
+  --rose-solid: #ef7d81;
+  --rose-gradient: linear-gradient(135deg, #e56b6f 0%, #f49b9e 100%);
+  --rose-bubble: linear-gradient(135deg, #4a1f24 0%, #682a31 100%);
+  --rose-bubble-border: rgba(239, 125, 129, 0.3);
+  --rose-ink-on-btn: #1c090b;
+  --rose-ripple-bg: rgba(239, 125, 129, 0.22);
 
-  /* Flat dark action inside slab */
-  --btn-slab-bg: #191614;
-  --btn-slab-fg: #f6efe3;
-  --btn-slab-hover: #302b28;
+  /* Active accent defaults (sky) */
+  --accent-solid: var(--sky-solid);
+  --accent-gradient: var(--sky-gradient);
+  --accent-bubble: var(--sky-bubble);
+  --accent-bubble-border: var(--sky-bubble-border);
+  --accent-ink-on-btn: var(--sky-ink-on-btn);
+  --cell-ripple-bg: var(--sky-ripple-bg);
 
-  /* Feedback colors */
-  --accent-danger: #922326;
-  --accent-danger-bg: rgba(146, 35, 38, 0.13);
-  --accent-ok: #1f4d3c;
+  /* Feedback */
+  --accent-danger: #f27477;
+  --accent-danger-bg: rgba(242, 116, 119, 0.12);
+  --accent-ok: #69b98a;
 
   /* Modal scrim */
-  --scrim-bg: rgba(10, 9, 8, 0.72);
+  --scrim-bg: rgba(8, 8, 8, 0.86);
 
   /* Typography */
-  --font-display: var(--font-instrument-serif), "Georgia", serif;
-  --font-body: var(--font-plus-jakarta-sans), system-ui, -apple-system, sans-serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+  --font-display: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+  --font-body: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+:root[data-accent="sky"] {
+  --accent-solid: var(--sky-solid);
+  --accent-gradient: var(--sky-gradient);
+  --accent-bubble: var(--sky-bubble);
+  --accent-bubble-border: var(--sky-bubble-border);
+  --accent-ink-on-btn: var(--sky-ink-on-btn);
+  --cell-ripple-bg: var(--sky-ripple-bg);
+}
+
+:root[data-accent="sage"] {
+  --accent-solid: var(--sage-solid);
+  --accent-gradient: var(--sage-gradient);
+  --accent-bubble: var(--sage-bubble);
+  --accent-bubble-border: var(--sage-bubble-border);
+  --accent-ink-on-btn: var(--sage-ink-on-btn);
+  --cell-ripple-bg: var(--sage-ripple-bg);
+}
+
+:root[data-accent="rose"] {
+  --accent-solid: var(--rose-solid);
+  --accent-gradient: var(--rose-gradient);
+  --accent-bubble: var(--rose-bubble);
+  --accent-bubble-border: var(--rose-bubble-border);
+  --accent-ink-on-btn: var(--rose-ink-on-btn);
+  --cell-ripple-bg: var(--rose-ripple-bg);
 }
 
 @theme inline {
-  --color-ground: var(--canvas-base);
-  --color-ink: var(--ink-canvas);
+  --color-ground: var(--canvas-bg);
+  --color-ink: var(--ink-primary);
   --font-sans: var(--font-body);
-  --font-serif: var(--font-display);
   --font-mono: var(--font-mono);
 }
 
 html,
 body {
   overflow-x: clip;
-  background-color: var(--canvas-base);
-  color: var(--ink-canvas);
+  background-color: var(--canvas-bg);
+  color: var(--ink-primary);
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
 }
 
-/* Precision dot-grid canvas with cursor-reactive solstice light */
-.spatial-canvas {
-  background-color: var(--canvas-base);
-  background-image:
-    radial-gradient(circle, var(--dot-color) 1px, transparent 1px),
-    radial-gradient(
-      640px circle at var(--cursor-x) var(--cursor-y),
-      var(--glow-amber) 0%,
-      var(--glow-dusk) 42%,
-      transparent 72%
-    ),
-    radial-gradient(ellipse 60% 45% at 15% 90%, var(--glow-rose) 0%, transparent 65%);
-  background-size: 28px 28px, 100% 100%, 100% 100%;
-  background-position: 0 0, center, center;
-}
-
 :focus-visible {
-  outline: 2px solid var(--ink-canvas);
+  outline: 2px solid var(--accent-solid);
   outline-offset: 2px;
   transition: none;
-}
-
-.slab-focus :focus-visible {
-  outline-color: var(--ink-on-slab);
-}
-
-.font-display {
-  font-family: var(--font-display);
-  overflow-wrap: break-word;
-  min-width: 0;
 }
 
 .font-mono-meta {
   font-family: var(--font-mono);
 }
 
-.hairline-slab-t {
-  border-top: 1px solid var(--hairline-slab);
+.ripple-mask {
+  mask-image: linear-gradient(to bottom, var(--mask-opaque) 28%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, var(--mask-opaque) 28%, transparent 100%);
 }
 
-.dock-surface {
-  background-color: var(--dock-bg);
-  border: 1px solid var(--dock-border);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+@keyframes cell-ripple {
+  0% {
+    background-color: var(--cell-fill);
+    opacity: 0.7;
+  }
+  35% {
+    background-color: var(--cell-ripple-bg);
+    opacity: 1;
+  }
+  100% {
+    background-color: var(--cell-fill);
+    opacity: 0.7;
+  }
 }
 
-.dock-primary {
-  background-color: var(--dock-primary-bg);
-  color: var(--dock-primary-fg);
+.composer-surface {
+  background-color: var(--surface-panel);
+  border: 1px solid var(--border-subtle);
 }
 
-.dock-primary:hover {
-  background-color: var(--dock-primary-hover);
+.composer-surface:focus-within {
+  border-color: var(--border-strong);
 }
 
-.dock-ghost {
-  color: var(--ink-canvas-soft);
+.bubble-incoming {
+  background-color: var(--bubble-in);
+  border: 1px solid var(--border-subtle);
 }
 
-.dock-ghost:hover {
-  background-color: var(--dock-ghost-hover);
-  color: var(--ink-canvas);
+.bubble-reply {
+  background: var(--accent-bubble);
+  border: 1px solid var(--accent-bubble-border);
 }
 
-.letter-surface-paper {
-  background: var(--surface-paper);
+.btn-accent {
+  background: var(--accent-gradient);
+  color: var(--accent-ink-on-btn);
 }
 
-.letter-surface-sand {
-  background: var(--surface-sand);
+.btn-accent:hover {
+  opacity: 0.92;
 }
 
-.letter-surface-sage {
-  background: var(--surface-sage);
+.swatch-sky {
+  background-color: var(--sky-solid);
 }
 
-.letter-surface-blush {
-  background: var(--surface-blush);
+.swatch-sage {
+  background-color: var(--sage-solid);
 }
 
-.letter-surface-dusk {
-  background: var(--surface-dusk);
+.swatch-rose {
+  background-color: var(--rose-solid);
 }
 
-.btn-slab {
-  background-color: var(--btn-slab-bg);
-  color: var(--btn-slab-fg);
+.thread-divider {
+  border-bottom: 1px solid var(--border-hairline);
 }
 
-.btn-slab:hover {
-  background-color: var(--btn-slab-hover);
+.thread-divider:last-child {
+  border-bottom: 0;
 }
 
-.modal-scrim {
+.lightbox-scrim {
   background-color: var(--scrim-bg);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-}
-
-.spatial-tile {
-  touch-action: none;
-  user-select: none;
-  transition-property: transform, opacity;
-  transition-duration: 180ms;
-  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.spatial-tile-dragging {
-  transition: none;
-  cursor: grabbing;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
 .control-flat {
@@ -194,15 +199,17 @@ body {
 }
 
 .control-flat:active {
-  transform: scale(0.97);
+  transform: scale(0.98);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .spatial-tile,
   .control-flat {
     transition: none;
   }
   .control-flat:active {
     transform: none;
+  }
+  .ripple-cell {
+    animation: none !important;
   }
 }

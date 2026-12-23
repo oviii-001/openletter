@@ -75,9 +75,9 @@ export function OwnerAuthButton({
         type="button"
         onClick={handleSignOut}
         disabled={busy}
-        className="dock-ghost control-flat cursor-pointer rounded-full px-3 py-2 text-xs font-medium whitespace-nowrap disabled:opacity-50"
+        className="control-flat cursor-pointer font-mono-meta text-xs text-[var(--ink-secondary)] underline-offset-4 hover:text-[var(--ink-primary)] hover:underline disabled:opacity-50"
       >
-        {isOwner ? 'Sign out' : 'Guest'}
+        {isOwner ? 'sign out' : 'guest'}
       </button>
     );
   }
@@ -87,9 +87,9 @@ export function OwnerAuthButton({
       type="button"
       onClick={handleSignIn}
       disabled={busy}
-      className="dock-ghost control-flat cursor-pointer rounded-full px-3 py-2 text-xs font-medium whitespace-nowrap disabled:opacity-50"
+      className="control-flat cursor-pointer font-mono-meta text-xs text-[var(--ink-muted)] underline-offset-4 hover:text-[var(--ink-primary)] hover:underline disabled:opacity-50"
     >
-      Ovi
+      ovi
     </button>
   );
 }

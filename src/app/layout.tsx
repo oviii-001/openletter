@@ -1,36 +1,28 @@
 import type { Metadata } from 'next';
-import { Instrument_Serif, JetBrains_Mono, Plus_Jakarta_Sans } from 'next/font/google';
+import { Geist, Geist_Mono } from 'next/font/google';
 
 import './globals.css';
 
-const instrumentSerif = Instrument_Serif({
-  subsets: ['latin'],
-  weight: ['400'],
-  style: ['normal'],
-  variable: '--font-instrument-serif',
-  display: 'swap',
-});
-
-const plusJakartaSans = Plus_Jakarta_Sans({
+const geistSans = Geist({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700'],
-  variable: '--font-plus-jakarta-sans',
+  variable: '--font-geist-sans',
   display: 'swap',
 });
 
-const jetbrainsMono = JetBrains_Mono({
+const geistMono = Geist_Mono({
   subsets: ['latin'],
   weight: ['400', '500'],
-  variable: '--font-jetbrains-mono',
+  variable: '--font-geist-mono',
   display: 'swap',
 });
 
 export const metadata: Metadata = {
-  title: 'openletter, dec 2026',
+  title: 'Leave a note for Ismam Hasan Ovi',
   description:
     '2026 is almost over. Leave Ismam Hasan Ovi an anonymous note on the open wall.',
   openGraph: {
-    title: 'openletter, dec 2026',
+    title: 'Leave a note for Ismam Hasan Ovi',
     description:
       '2026 is almost over. Leave Ismam Hasan Ovi an anonymous note on the open wall.',
     type: 'website',
@@ -39,7 +31,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'openletter, dec 2026',
+    title: 'Leave a note for Ismam Hasan Ovi',
     description:
       '2026 is almost over. Leave Ismam Hasan Ovi an anonymous note on the open wall.',
   },
@@ -53,7 +45,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${instrumentSerif.variable} ${plusJakartaSans.variable} ${jetbrainsMono.variable}`}
+      data-accent="sky"
+      className={`${geistSans.variable} ${geistMono.variable}`}
+      style={{ colorScheme: 'dark' }}
     >
       <body className="min-h-screen antialiased">{children}</body>
     </html>
