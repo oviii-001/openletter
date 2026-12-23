@@ -10,6 +10,12 @@ vi.mock('@/lib/letters', async (importOriginal) => {
   return {
     ...actual,
     createLetter: vi.fn().mockResolvedValue('mock-id'),
+    toggleLetterReaction: vi.fn().mockResolvedValue(undefined),
+    subscribeToComments: vi.fn((_id, onData) => {
+      onData([]);
+      return () => {};
+    }),
+    createComment: vi.fn().mockResolvedValue('mock-comment-id'),
   };
 });
 
@@ -57,18 +63,36 @@ describe('NoteTile', () => {
       body: 'Means a lot. Carrying that into 2027.',
       repliedAt: new Date(Date.now() - 60_000),
     },
+    reactions: { heart: 3, fire: 1, laugh: 0, wow: 0, tears: 0 },
+    commentCount: 2,
   };
 
-  it('renders note body, anonymous fallback, and attached reply band', () => {
+  it('renders note body, reactions, comment count, anonymous fallback, and reply band', () => {
     render(<NoteTile letter={repliedLetter} isOwner={false} />);
 
     expect(screen.getByText(/Keep building things/i)).toBeInTheDocument();
     expect(screen.getByText('Anonymous')).toBeInTheDocument();
     expect(screen.getByText(/Means a lot/i)).toBeInTheDocument();
     expect(screen.getByText('ovi')).toBeInTheDocument();
+    expect(screen.getByText('3')).toBeInTheDocument();
+    expect(screen.getByText('1')).toBeInTheDocument();
+    expect(screen.getByText('2')).toBeInTheDocument();
     expect(screen.queryByText(/advice/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/question/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/random/i)).not.toBeInTheDocument();
+  });
+
+  it('opens reaction picker, toggles heart optimistically, and opens comments inline', () => {
+    render(<NoteTile letter={repliedLetter} isOwner={false} />);
+
+    fireEvent.click(screen.getByRole('button', { name: /react with love/i }));
+    expect(screen.getByText('4')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /add reaction/i }));
+    expect(screen.getByRole('group', { name: /choose a reaction/i })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /toggle comments/i }));
+    expect(screen.getByPlaceholderText(/write a comment/i)).toBeInTheDocument();
   });
 
   it('shows owner reply and delete controls only when isOwner is true', () => {

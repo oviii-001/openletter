@@ -9,8 +9,9 @@ rules_version = '2';
 // Collection: messages
 // Document ID: {messageId} (Firestore auto-generated ID)
 // Access: Publicly readable & anonymously creatable year-end message wall.
-//         Updates (reply only) and deletes are strictly restricted to the
-//         verified wall owner.
+//         Supports public reaction toggles and commentCount increments.
+//         Reply updates, commentCount decrements, and deletes are strictly
+//         restricted to the verified wall owner.
 // Fields:
 //   - body: string (required, immutable, length 3..500, trimmed length >= 3)
 //       Main anonymous message text.
@@ -25,9 +26,26 @@ rules_version = '2';
 //   - reply: null | map (required, must be null on create; owner-only on update)
 //       Optional owner reply. When non-null, must contain exact keys:
 //         - body: string (required, length 1..500, trimmed length >= 1)
-//         - repliedAt: timestamp (required, must equal request.time)
+//         - repliedAt: timestamp (required, must equal request.time on reply update)
+//   - reactions: map (optional for legacy compatibility; if present on create, all
+//       present keys must be int 0; public updates may step keys by -1, 0, or +1)
+//       Allowed keys only: 'heart' | 'fire' | 'laugh' | 'wow' | 'tears' (each int >= 0).
+//   - commentCount: int (optional for legacy compatibility; if present on create, must
+//       be 0; public updates may increment by +1; owner updates may decrement by -1 >= 0).
 //
-// Note: No PII is stored on message documents. Owner identity is derived
+// Subcollection: messages/{messageId}/comments
+// Document ID: {commentId} (Firestore auto-generated ID)
+// Access: Publicly readable & anonymously creatable (only if parent message exists).
+//         Immutable (no updates). Deletes strictly restricted to the verified wall owner.
+// Fields:
+//   - body: string (required, immutable, length 1..300, trimmed length >= 1)
+//       Public anonymous comment text.
+//   - senderAlias: string (required, immutable, length 0..32)
+//       Optional display alias supplied by the anonymous commenter (empty string allowed).
+//   - createdAt: timestamp (required, immutable, must equal request.time on create)
+//       Server-assigned creation timestamp.
+//
+// Note: No PII is stored on message or comment documents. Owner identity is derived
 // exclusively from verified Firebase Auth token claims (email + email_verified).
 //
 // ===============================================================
@@ -72,27 +90,143 @@ service cloud.firestore {
              value.trim().size() >= minLen;
     }
 
+    // Validate that a reaction key is either absent or int 0 (for create)
+    function isZeroOrAbsent(mapData, key) {
+      return !(key in mapData) || (mapData[key] is int && mapData[key] == 0);
+    }
+
+    // Validate that a reaction key is either absent or a non-negative int
+    function isNonNegIntOrAbsent(mapData, key) {
+      return !(key in mapData) || (mapData[key] is int && mapData[key] >= 0);
+    }
+
+    // Read a reaction count from a message document, defaulting absent keys/map to 0
+    function reactionCount(data, key) {
+      return (data.keys().hasAny(['reactions']) &&
+              data.reactions is map &&
+              data.reactions.keys().hasAny([key]))
+             ? data.reactions[key]
+             : 0;
+    }
+
+    // Read commentCount from a message document, defaulting absent field to 0
+    function commentCountValue(data) {
+      return data.keys().hasAny(['commentCount']) ? data.commentCount : 0;
+    }
+
     // ===============================================================
     // Domain Validators
     // ===============================================================
 
-    function isValidReply(reply) {
+    // Schema validation for an existing or incoming reply (allows historic repliedAt on non-reply updates)
+    function isValidReplySchema(reply) {
       return reply == null ||
              (reply is map &&
               hasExactFields(reply, ['body', 'repliedAt']) &&
               isValidTrimmedString(reply.body, 1, 500) &&
-              reply.repliedAt is timestamp &&
+              reply.repliedAt is timestamp);
+    }
+
+    // Stricter validation when the owner sets/updates the reply (enforces server timestamp)
+    function isValidReply(reply) {
+      return reply == null ||
+             (isValidReplySchema(reply) &&
               reply.repliedAt == request.time);
     }
 
+    function isValidInitialReactions(reactions) {
+      return reactions is map &&
+             reactions.keys().hasOnly(['heart', 'fire', 'laugh', 'wow', 'tears']) &&
+             isZeroOrAbsent(reactions, 'heart') &&
+             isZeroOrAbsent(reactions, 'fire') &&
+             isZeroOrAbsent(reactions, 'laugh') &&
+             isZeroOrAbsent(reactions, 'wow') &&
+             isZeroOrAbsent(reactions, 'tears');
+    }
+
+    function isValidReactionsMap(reactions) {
+      return reactions is map &&
+             reactions.keys().hasOnly(['heart', 'fire', 'laugh', 'wow', 'tears']) &&
+             isNonNegIntOrAbsent(reactions, 'heart') &&
+             isNonNegIntOrAbsent(reactions, 'fire') &&
+             isNonNegIntOrAbsent(reactions, 'laugh') &&
+             isNonNegIntOrAbsent(reactions, 'wow') &&
+             isNonNegIntOrAbsent(reactions, 'tears');
+    }
+
     function isValidMessage(data) {
-      return hasExactFields(data, ['body', 'category', 'senderAlias', 'surface', 'createdAt', 'reply']) &&
+      return data.keys().hasAll(['body', 'category', 'senderAlias', 'surface', 'createdAt', 'reply']) &&
+             data.keys().hasOnly(['body', 'category', 'senderAlias', 'surface', 'createdAt', 'reply', 'reactions', 'commentCount']) &&
              isValidTrimmedString(data.body, 3, 500) &&
              data.category in ['advice', 'question', 'random'] &&
              data.senderAlias is string && data.senderAlias.size() <= 32 &&
              data.surface in ['paper', 'sand', 'sage', 'blush', 'dusk'] &&
              data.createdAt is timestamp &&
-             isValidReply(data.reply);
+             isValidReplySchema(data.reply) &&
+             (!('reactions' in data) || isValidReactionsMap(data.reactions)) &&
+             (!('commentCount' in data) || (data.commentCount is int && data.commentCount >= 0));
+    }
+
+    function isValidReactionStep(oldData, newData, key) {
+      let oldVal = reactionCount(oldData, key);
+      let newVal = reactionCount(newData, key);
+      return oldVal is int &&
+             newVal is int &&
+             newVal >= 0 &&
+             (newVal == oldVal || newVal == oldVal + 1 || newVal == oldVal - 1);
+    }
+
+    function reactionAbsDiff(oldData, newData, key) {
+      return math.abs(reactionCount(newData, key) - reactionCount(oldData, key));
+    }
+
+    // Path B: Public reaction toggle (each allowed key steps by -1, 0, or +1; at least one changes)
+    function isValidReactionToggle(oldData, newData) {
+      return onlyChangedFields(['reactions']) &&
+             'reactions' in newData &&
+             newData.reactions is map &&
+             newData.reactions.keys().hasOnly(['heart', 'fire', 'laugh', 'wow', 'tears']) &&
+             isValidReactionStep(oldData, newData, 'heart') &&
+             isValidReactionStep(oldData, newData, 'fire') &&
+             isValidReactionStep(oldData, newData, 'laugh') &&
+             isValidReactionStep(oldData, newData, 'wow') &&
+             isValidReactionStep(oldData, newData, 'tears') &&
+             (reactionAbsDiff(oldData, newData, 'heart') +
+              reactionAbsDiff(oldData, newData, 'fire') +
+              reactionAbsDiff(oldData, newData, 'laugh') +
+              reactionAbsDiff(oldData, newData, 'wow') +
+              reactionAbsDiff(oldData, newData, 'tears')) >= 1;
+    }
+
+    // Path C: Public commentCount increment (+1 only)
+    function isValidCommentCountIncrement(oldData, newData) {
+      return onlyChangedFields(['commentCount']) &&
+             'commentCount' in newData &&
+             oldCommentCountIsInt(oldData) &&
+             newData.commentCount is int &&
+             newData.commentCount == commentCountValue(oldData) + 1;
+    }
+
+    // Path D: Owner commentCount decrement (-1 only, floor 0)
+    function isValidCommentCountDecrement(oldData, newData) {
+      return isWallOwner() &&
+             onlyChangedFields(['commentCount']) &&
+             'commentCount' in newData &&
+             oldCommentCountIsInt(oldData) &&
+             newData.commentCount is int &&
+             newData.commentCount >= 0 &&
+             newData.commentCount == commentCountValue(oldData) - 1;
+    }
+
+    function oldCommentCountIsInt(data) {
+      return commentCountValue(data) is int;
+    }
+
+    function isValidComment(data) {
+      return hasExactFields(data, ['body', 'senderAlias', 'createdAt']) &&
+             isValidTrimmedString(data.body, 1, 300) &&
+             data.senderAlias is string && data.senderAlias.size() <= 32 &&
+             data.createdAt is timestamp;
     }
 
     // ===============================================================
@@ -106,15 +240,40 @@ service cloud.firestore {
       // Public anonymous submission with strict schema, type, length, enum, and server-time checks
       allow create: if isValidMessage(request.resource.data) &&
                        request.resource.data.createdAt == request.time &&
-                       request.resource.data.reply == null;
+                       request.resource.data.reply == null &&
+                       (!('reactions' in request.resource.data) || isValidInitialReactions(request.resource.data.reactions)) &&
+                       (!('commentCount' in request.resource.data) || request.resource.data.commentCount == 0);
 
-      // Owner-only reply updates; all other fields are immutable and full schema is re-validated
-      allow update: if isWallOwner() &&
-                       isValidMessage(request.resource.data) &&
-                       onlyChangedFields(['reply']);
+      // Exactly four valid update paths; full post-update schema validated on all paths
+      allow update: if isValidMessage(request.resource.data) && (
+                       // Path A: Owner reply update (compatible with legacy & new docs)
+                       (isWallOwner() && onlyChangedFields(['reply']) && isValidReply(request.resource.data.reply)) ||
+                       // Path B: Public reaction toggle
+                       isValidReactionToggle(resource.data, request.resource.data) ||
+                       // Path C: Public commentCount increment
+                       isValidCommentCountIncrement(resource.data, request.resource.data) ||
+                       // Path D: Owner commentCount decrement
+                       isValidCommentCountDecrement(resource.data, request.resource.data)
+                     );
 
       // Owner-only deletion
       allow delete: if isWallOwner();
+
+      match /comments/{commentId} {
+        // Public anonymous comments on public wall notes
+        allow read: if true;
+
+        // Public anonymous comment creation (parent message must exist)
+        allow create: if exists(/databases/$(database)/documents/messages/$(messageId)) &&
+                         isValidComment(request.resource.data) &&
+                         request.resource.data.createdAt == request.time;
+
+        // Comments are immutable
+        allow update: if false;
+
+        // Owner-only moderation deletion
+        allow delete: if isWallOwner();
+      }
     }
 
     // Default deny all other collections and subcollections

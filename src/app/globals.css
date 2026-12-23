@@ -50,9 +50,14 @@
   --accent-ink-on-btn: var(--red-ink-on-btn);
   --cell-ripple-bg: var(--red-ripple-bg);
 
-  /* Feedback */
+  /* Feedback & reaction chip tokens */
   --accent-danger: #f27477;
   --accent-danger-bg: rgba(242, 116, 119, 0.12);
+  --chip-bg: rgba(255, 255, 255, 0.04);
+  --chip-bg-hover: rgba(255, 255, 255, 0.09);
+  --chip-border: rgba(255, 255, 255, 0.08);
+  --chip-active-bg: rgba(230, 57, 70, 0.14);
+  --chip-active-border: rgba(244, 63, 94, 0.4);
 
   /* Typography */
   --font-display: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
@@ -179,6 +184,42 @@ body {
   background-color: var(--sage-solid);
 }
 
+.reaction-chip {
+  background-color: var(--chip-bg);
+  border: 1px solid var(--chip-border);
+  color: var(--ink-secondary);
+}
+
+.reaction-chip:hover {
+  background-color: var(--chip-bg-hover);
+  color: var(--ink-primary);
+}
+
+.reaction-chip-active {
+  background-color: var(--chip-active-bg);
+  border-color: var(--chip-active-border);
+  color: var(--accent-solid);
+}
+
+@keyframes heart-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  35% {
+    opacity: 0.9;
+    transform: scale(1.15);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+}
+
+.heart-burst {
+  animation: heart-pop 520ms ease-out forwards;
+}
+
 .control-flat {
   transition-property: background-color, color, border-color, opacity, transform;
   transition-duration: 150ms;
@@ -196,7 +237,8 @@ body {
   .control-flat:active {
     transform: none;
   }
-  .ripple-cell {
+  .ripple-cell,
+  .heart-burst {
     animation: none !important;
   }
 }

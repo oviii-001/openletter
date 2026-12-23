@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  COMMENT_BODY_MAX,
+  createCommentSchema,
   createLetterSchema,
   formatLetterTimestamp,
   formatSenderAlias,
@@ -52,6 +54,33 @@ describe('createLetterSchema', () => {
       senderAlias: 'x'.repeat(SENDER_ALIAS_MAX + 1),
     });
     expect(result.success).toBe(false);
+  });
+});
+
+describe('createCommentSchema', () => {
+  it('accepts a valid comment with trimmed whitespace', () => {
+    const result = createCommentSchema.parse({
+      body: '  Same here!  ',
+      senderAlias: '  Tariq  ',
+    });
+    expect(result.body).toBe('Same here!');
+    expect(result.senderAlias).toBe('Tariq');
+  });
+
+  it('rejects empty comments and comments over max length', () => {
+    expect(createCommentSchema.safeParse({ body: '   ' }).success).toBe(false);
+    expect(
+      createCommentSchema.safeParse({ body: 'a'.repeat(COMMENT_BODY_MAX + 1) }).success,
+    ).toBe(false);
+  });
+
+  it('rejects comment alias over 32 characters', () => {
+    expect(
+      createCommentSchema.safeParse({
+        body: 'Nice note',
+        senderAlias: 'x'.repeat(SENDER_ALIAS_MAX + 1),
+      }).success,
+    ).toBe(false);
   });
 });
 
