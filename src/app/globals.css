@@ -1,42 +1,55 @@
-/* Hallmark v2.0.0 | theme: midnight-anthology (custom) | genre: editorial | material: photo */
-/* critique: matte warm-espresso canvas, real personal photography woven into masonry, luminous flat-gradient slabs, zero shadows, zero filters, zero app chrome */
+/* Hallmark v2.0.0 | theme: spatial-wall (custom) | genre: editorial | material: photo */
+/* critique: full-viewport matte dot-grid spatial wall with cursor-reactive ambient wash, draggable flat-gradient notes & real Google Photos, floating flat dock, zero shadows, zero nested cards */
 @import "tailwindcss";
 
 :root {
-  /* Moody warm-espresso gallery ground & light inks */
-  --canvas-base: #11100f;
-  --ink-canvas: #f2ebe1;
-  --ink-canvas-soft: rgba(242, 235, 225, 0.72);
-  --ink-canvas-muted: rgba(242, 235, 225, 0.46);
-  --ink-on-slab: #1a1715;
-  --ink-on-slab-soft: rgba(26, 23, 21, 0.68);
-  --ink-on-slab-muted: rgba(26, 23, 21, 0.5);
-  --hairline-slab: rgba(26, 23, 21, 0.14);
-  --hairline-canvas: rgba(242, 235, 225, 0.12);
+  /* Matte obsidian gallery canvas */
+  --canvas-base: #0e0d0c;
+  --dot-color: rgba(242, 235, 225, 0.085);
+  --glow-amber: rgba(214, 138, 86, 0.16);
+  --glow-dusk: rgba(96, 128, 158, 0.08);
+  --glow-rose: rgba(162, 106, 98, 0.1);
+  --cursor-x: 52%;
+  --cursor-y: 38%;
 
-  /* Ambient matte gallery wash (warm burnt-amber + muted slate-dusk) */
-  --gradient-canvas:
-    radial-gradient(ellipse 70% 50% at 14% 8%, rgba(168, 108, 68, 0.22) 0%, transparent 65%),
-    radial-gradient(ellipse 65% 45% at 88% 18%, rgba(84, 114, 138, 0.2) 0%, transparent 62%),
-    radial-gradient(ellipse 55% 40% at 50% 96%, rgba(142, 92, 96, 0.14) 0%, transparent 65%),
-    linear-gradient(180deg, #131110 0%, #100f0e 52%, #131112 100%);
+  /* Canvas inks */
+  --ink-canvas: #f3ece2;
+  --ink-canvas-soft: rgba(243, 236, 226, 0.72);
+  --ink-canvas-muted: rgba(243, 236, 226, 0.46);
 
-  /* Five painterly flat-gradient letter slabs */
-  --surface-paper: linear-gradient(155deg, #f5eee2 0%, #e7dac6 100%);
-  --surface-sand: linear-gradient(145deg, #f3cfa9 0%, #e4ad82 100%);
-  --surface-sage: linear-gradient(145deg, #cadfd2 0%, #aac7b8 100%);
-  --surface-blush: linear-gradient(145deg, #efd0cb 0%, #dea9b1 100%);
-  --surface-dusk: linear-gradient(145deg, #c6d6e8 0%, #a8bed8 100%);
+  /* Slab inks */
+  --ink-on-slab: #191614;
+  --ink-on-slab-soft: rgba(25, 22, 20, 0.68);
+  --ink-on-slab-muted: rgba(25, 22, 20, 0.48);
+  --hairline-slab: rgba(25, 22, 20, 0.14);
 
-  /* Flat dark action button */
-  --btn-slab-bg: #1a1715;
-  --btn-slab-fg: #f5eee2;
-  --btn-slab-hover: #2f2a27;
+  /* Floating flat frosted dock */
+  --dock-bg: rgba(20, 18, 17, 0.8);
+  --dock-border: rgba(243, 236, 226, 0.13);
+  --dock-primary-bg: #f3ece2;
+  --dock-primary-fg: #141211;
+  --dock-primary-hover: #ffffff;
+  --dock-ghost-hover: rgba(243, 236, 226, 0.1);
 
-  /* Danger ink */
-  --accent-danger: #8f2326;
-  --accent-danger-bg: rgba(143, 35, 38, 0.12);
-  --accent-ok: #1f4d3d;
+  /* Five painterly flat-gradient note surfaces */
+  --surface-paper: linear-gradient(155deg, #f6efe3 0%, #e7d9c4 100%);
+  --surface-sand: linear-gradient(145deg, #f4cfa6 0%, #e4ac80 100%);
+  --surface-sage: linear-gradient(145deg, #cae0d2 0%, #a9c7b7 100%);
+  --surface-blush: linear-gradient(145deg, #f1cfca 0%, #dfa8b0 100%);
+  --surface-dusk: linear-gradient(145deg, #c6d7ea 0%, #a6bdd8 100%);
+
+  /* Flat dark action inside slab */
+  --btn-slab-bg: #191614;
+  --btn-slab-fg: #f6efe3;
+  --btn-slab-hover: #302b28;
+
+  /* Feedback colors */
+  --accent-danger: #922326;
+  --accent-danger-bg: rgba(146, 35, 38, 0.13);
+  --accent-ok: #1f4d3c;
+
+  /* Modal scrim */
+  --scrim-bg: rgba(10, 9, 8, 0.72);
 
   /* Typography */
   --font-display: var(--font-instrument-serif), "Georgia", serif;
@@ -61,8 +74,20 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-.wall-canvas {
-  background: var(--gradient-canvas);
+/* Precision dot-grid canvas with cursor-reactive solstice light */
+.spatial-canvas {
+  background-color: var(--canvas-base);
+  background-image:
+    radial-gradient(circle, var(--dot-color) 1px, transparent 1px),
+    radial-gradient(
+      640px circle at var(--cursor-x) var(--cursor-y),
+      var(--glow-amber) 0%,
+      var(--glow-dusk) 42%,
+      transparent 72%
+    ),
+    radial-gradient(ellipse 60% 45% at 15% 90%, var(--glow-rose) 0%, transparent 65%);
+  background-size: 28px 28px, 100% 100%, 100% 100%;
+  background-position: 0 0, center, center;
 }
 
 :focus-visible {
@@ -89,8 +114,29 @@ body {
   border-top: 1px solid var(--hairline-slab);
 }
 
-.hairline-canvas-t {
-  border-top: 1px solid var(--hairline-canvas);
+.dock-surface {
+  background-color: var(--dock-bg);
+  border: 1px solid var(--dock-border);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.dock-primary {
+  background-color: var(--dock-primary-bg);
+  color: var(--dock-primary-fg);
+}
+
+.dock-primary:hover {
+  background-color: var(--dock-primary-hover);
+}
+
+.dock-ghost {
+  color: var(--ink-canvas-soft);
+}
+
+.dock-ghost:hover {
+  background-color: var(--dock-ghost-hover);
+  color: var(--ink-canvas);
 }
 
 .letter-surface-paper {
@@ -122,6 +168,25 @@ body {
   background-color: var(--btn-slab-hover);
 }
 
+.modal-scrim {
+  background-color: var(--scrim-bg);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.spatial-tile {
+  touch-action: none;
+  user-select: none;
+  transition-property: transform, opacity;
+  transition-duration: 180ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.spatial-tile-dragging {
+  transition: none;
+  cursor: grabbing;
+}
+
 .control-flat {
   transition-property: background-color, color, border-color, opacity, transform;
   transition-duration: 150ms;
@@ -129,21 +194,15 @@ body {
 }
 
 .control-flat:active {
-  transform: scale(0.98);
+  transform: scale(0.97);
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .spatial-tile,
   .control-flat {
     transition: none;
   }
   .control-flat:active {
     transform: none;
   }
-  html {
-    scroll-behavior: auto;
-  }
-}
-
-html {
-  scroll-behavior: smooth;
 }

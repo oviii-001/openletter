@@ -1,8 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { LetterComposer } from '@/components/LetterComposer';
-import { LetterWall } from '@/components/LetterWall';
+import { ComposeModal } from '@/components/ComposeModal';
+import { SpatialBoard } from '@/components/SpatialBoard';
 import type { Letter } from '@/lib/letters';
 
 vi.mock('@/lib/letters', async (importOriginal) => {
@@ -13,9 +13,9 @@ vi.mock('@/lib/letters', async (importOriginal) => {
   };
 });
 
-describe('LetterComposer', () => {
+describe('ComposeModal', () => {
   it('shows validation error when submitting fewer than 3 characters', async () => {
-    render(<LetterComposer />);
+    render(<ComposeModal open={true} onClose={vi.fn()} />);
 
     fireEvent.change(screen.getByLabelText(/your note/i), {
       target: { value: 'hi' },
@@ -28,7 +28,7 @@ describe('LetterComposer', () => {
   });
 
   it('updates live character counter and mood tone selection', () => {
-    render(<LetterComposer />);
+    render(<ComposeModal open={true} onClose={vi.fn()} />);
 
     const duskBtn = screen.getByRole('button', { name: /dusk tone/i });
     fireEvent.click(duskBtn);
@@ -40,8 +40,8 @@ describe('LetterComposer', () => {
     expect(screen.getByText('28/500')).toBeInTheDocument();
   });
 
-  it('does not show category tags or filters in the composer', () => {
-    render(<LetterComposer />);
+  it('does not show category labels or filters', () => {
+    render(<ComposeModal open={true} onClose={vi.fn()} />);
 
     expect(screen.queryByText(/advice/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/question/i)).not.toBeInTheDocument();
@@ -49,7 +49,7 @@ describe('LetterComposer', () => {
   });
 });
 
-describe('LetterWall', () => {
+describe('SpatialBoard', () => {
   const sampleLetters: Letter[] = [
     {
       id: '1',
@@ -74,13 +74,14 @@ describe('LetterWall', () => {
     },
   ];
 
-  it('renders notes, anonymous fallback, replies, and personal photos with no filters or category labels', () => {
+  it('renders notes, anonymous fallback, replies, and personal photos with no filters', () => {
     render(
-      <LetterWall
+      <SpatialBoard
         letters={sampleLetters}
         loading={false}
         error={null}
-        isOwner={false}
+        layoutMode="tidy"
+        onSelectLetter={vi.fn()}
       />,
     );
 
@@ -96,7 +97,13 @@ describe('LetterWall', () => {
 
   it('shows quiet empty state when wall has no notes', () => {
     render(
-      <LetterWall letters={[]} loading={false} error={null} isOwner={false} />,
+      <SpatialBoard
+        letters={[]}
+        loading={false}
+        error={null}
+        layoutMode="tidy"
+        onSelectLetter={vi.fn()}
+      />,
     );
 
     expect(screen.getByText(/the wall is quiet/i)).toBeInTheDocument();

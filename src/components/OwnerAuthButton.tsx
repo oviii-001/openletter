@@ -71,19 +71,14 @@ export function OwnerAuthButton({
 
   if (user) {
     return (
-      <div className="flex items-center gap-4">
-        <span className="font-mono-meta text-xs text-[var(--ink-canvas-soft)]">
-          {isOwner ? 'owner' : 'guest'}
-        </span>
-        <button
-          type="button"
-          onClick={handleSignOut}
-          disabled={busy}
-          className="control-flat cursor-pointer font-mono-meta text-xs text-[var(--ink-canvas-muted)] underline-offset-4 hover:text-[var(--ink-canvas)] hover:underline disabled:opacity-50"
-        >
-          sign out
-        </button>
-      </div>
+      <button
+        type="button"
+        onClick={handleSignOut}
+        disabled={busy}
+        className="dock-ghost control-flat cursor-pointer rounded-full px-3 py-2 text-xs font-medium whitespace-nowrap disabled:opacity-50"
+      >
+        {isOwner ? 'Sign out' : 'Guest'}
+      </button>
     );
   }
 
@@ -92,9 +87,9 @@ export function OwnerAuthButton({
       type="button"
       onClick={handleSignIn}
       disabled={busy}
-      className="control-flat cursor-pointer font-mono-meta text-xs text-[var(--ink-canvas-muted)] underline-offset-4 hover:text-[var(--ink-canvas)] hover:underline disabled:opacity-50"
+      className="dock-ghost control-flat cursor-pointer rounded-full px-3 py-2 text-xs font-medium whitespace-nowrap disabled:opacity-50"
     >
-      ovi
+      Ovi
     </button>
   );
 }
