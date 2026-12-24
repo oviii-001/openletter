@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 
 import { BackgroundRippleEffect } from '@/components/BackgroundRippleEffect';
@@ -28,6 +28,32 @@ export function OpenletterApp() {
   const [draggedId, setDraggedId] = useState<string | null>(null);
   const [dropTargetId, setDropTargetId] = useState<string | null>(null);
   const [reorderError, setReorderError] = useState<string | null>(null);
+  const [columnCount, setColumnCount] = useState(1);
+  const wallRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const node = wallRef.current;
+    if (!node) {
+      return;
+    }
+    const updateColumns = (width: number) => {
+      const next = Math.max(1, Math.floor((width + 16) / 256));
+      setColumnCount((prev) => (prev === next ? prev : next));
+    };
+
+    updateColumns(node.clientWidth);
+    if (typeof ResizeObserver === 'undefined') {
+      return;
+    }
+    const observer = new ResizeObserver((entries) => {
+      const width = entries[0]?.contentRect.width;
+      if (typeof width === 'number') {
+        updateColumns(width);
+      }
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-accent', accent);
@@ -63,6 +89,16 @@ export function OpenletterApp() {
   const isOwner = Boolean(user && isOwnerEmail(user.email, user.emailVerified));
 
   const visibleLetters = useMemo(() => sortLetters(letters), [letters]);
+
+  // Distribute cards left-to-right across vertical stacks like Google Keep so
+  // short notes pack tightly beneath neighbors instead of leaving row gaps.
+  const masonryColumns = useMemo(() => {
+    const cols: Letter[][] = Array.from({ length: columnCount }, () => []);
+    visibleLetters.forEach((letter, index) => {
+      cols[index % columnCount].push(letter);
+    });
+    return cols;
+  }, [visibleLetters, columnCount]);
 
   const selectedLetter = selectedId
     ? letters.find((item) => item.id === selectedId) ?? null
@@ -169,7 +205,7 @@ export function OpenletterApp() {
           </aside>
 
           {/* Right column: compact Google Keep masonry */}
-          <section aria-label="Public notes" className="min-w-0">
+          <section ref={wallRef} aria-label="Public notes" className="min-w-0">
             {isOwner && !loading && !wallError && letters.length > 1 ? (
               <div className="mb-3 flex justify-end">
                 <span className="font-mono-meta text-[11px] text-[var(--ink-muted)]">
@@ -190,13 +226,17 @@ export function OpenletterApp() {
             {loading ? (
               <div
                 aria-live="polite"
-                className="grid items-start gap-4 [grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))]"
+                className="grid items-start gap-4"
+                style={{ gridTemplateColumns: `repeat(${columnCount}, minmax(0, 1fr))` }}
               >
-                <div className="note-tile h-36 rounded-2xl opacity-55" />
-                <div className="note-tile h-44 rounded-2xl opacity-45" />
-                <div className="note-tile h-28 rounded-2xl opacity-35" />
-                <div className="note-tile h-40 rounded-2xl opacity-35" />
-                <div className="note-tile h-32 rounded-2xl opacity-30" />
+                {Array.from({ length: columnCount }, (_, colIdx) => (
+                  <div key={colIdx} className="flex min-w-0 flex-col gap-4">
+                    <div className="note-tile h-36 rounded-2xl opacity-55" />
+                    {colIdx < 2 ? (
+                      <div className="note-tile h-44 rounded-2xl opacity-40" />
+                    ) : null}
+                  </div>
+                ))}
               </div>
             ) : null}
 
@@ -221,27 +261,34 @@ export function OpenletterApp() {
             ) : null}
 
             {!loading && !wallError && letters.length > 0 ? (
-              <div className="grid items-start gap-4 [grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))]">
-                {visibleLetters.map((letter) => (
-                  <NoteTile
-                    key={letter.id}
-                    letter={letter}
-                    isOwner={isOwner}
-                    onOpen={(id) => setSelectedId(id)}
-                    isDragging={draggedId === letter.id}
-                    isDropTarget={
-                      dropTargetId === letter.id && draggedId !== letter.id
-                    }
-                    onDragStartCard={(id) => setDraggedId(id)}
-                    onDragOverCard={(id) => setDropTargetId(id)}
-                    onDropCard={(sourceId, targetId) =>
-                      void handleDropCard(sourceId, targetId)
-                    }
-                    onDragEndCard={() => {
-                      setDraggedId(null);
-                      setDropTargetId(null);
-                    }}
-                  />
+              <div
+                className="grid items-start gap-4"
+                style={{ gridTemplateColumns: `repeat(${columnCount}, minmax(0, 1fr))` }}
+              >
+                {masonryColumns.map((column, colIndex) => (
+                  <div key={colIndex} className="flex min-w-0 flex-col gap-4">
+                    {column.map((letter) => (
+                      <NoteTile
+                        key={letter.id}
+                        letter={letter}
+                        isOwner={isOwner}
+                        onOpen={(id) => setSelectedId(id)}
+                        isDragging={draggedId === letter.id}
+                        isDropTarget={
+                          dropTargetId === letter.id && draggedId !== letter.id
+                        }
+                        onDragStartCard={(id) => setDraggedId(id)}
+                        onDragOverCard={(id) => setDropTargetId(id)}
+                        onDropCard={(sourceId, targetId) =>
+                          void handleDropCard(sourceId, targetId)
+                        }
+                        onDragEndCard={() => {
+                          setDraggedId(null);
+                          setDropTargetId(null);
+                        }}
+                      />
+                    ))}
+                  </div>
                 ))}
               </div>
             ) : null}
