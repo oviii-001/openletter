@@ -2,11 +2,12 @@
 
 import { useRef, useState, type DragEvent } from 'react';
 
-import { CommentIcon, HeartIcon } from '@/components/ReactionIcons';
+import { CommentIcon, HeartIcon, PinIcon3D, PinOutlineIcon } from '@/components/ReactionIcons';
 import { useLoveReaction } from '@/hooks/useLoveReaction';
 import {
   formatLetterTimestamp,
   formatSenderAlias,
+  toggleLetterPin,
   type Letter,
 } from '@/lib/letters';
 
@@ -34,7 +35,24 @@ export function NoteTile({
   onDragEndCard,
 }: NoteTileProps) {
   const [burstActive, setBurstActive] = useState(false);
+  const [pinning, setPinning] = useState(false);
+  const [pinError, setPinError] = useState<string | null>(null);
   const didDragRef = useRef(false);
+
+  async function handleTogglePin() {
+    if (pinning) {
+      return;
+    }
+    setPinError(null);
+    setPinning(true);
+    try {
+      await toggleLetterPin(letter.id, !letter.pinned);
+    } catch {
+      setPinError('Could not update pin.');
+    } finally {
+      setPinning(false);
+    }
+  }
 
   const isLong = letter.body.length > 220;
 
@@ -112,6 +130,12 @@ export function NoteTile({
       } ${isDragging ? 'opacity-45' : ''} ${isDropTarget ? 'note-tile-drop-target' : ''}`}
     >
       <div className="relative p-5">
+        {letter.pinned ? (
+          <div className="pointer-events-none absolute top-2.5 right-2.5 z-10">
+            <PinIcon3D className="h-6 w-6" />
+          </div>
+        ) : null}
+
         {burstActive ? (
           <div
             aria-hidden="true"
@@ -121,7 +145,11 @@ export function NoteTile({
           </div>
         ) : null}
 
-        <p className="line-clamp-6 whitespace-pre-wrap break-words text-[14.5px] leading-relaxed text-[var(--ink-primary)]">
+        <p
+          className={`line-clamp-6 whitespace-pre-wrap break-words text-[14.5px] leading-relaxed text-[var(--ink-primary)] ${
+            letter.pinned ? 'pr-7' : ''
+          }`}
+        >
           {letter.body}
         </p>
 
@@ -180,11 +208,33 @@ export function NoteTile({
               {letter.commentCount > 0 ? letter.commentCount : 'Comment'}
             </span>
           </button>
+
+          {isOwner ? (
+            <button
+              type="button"
+              disabled={pinning}
+              onClick={(event) => {
+                event.stopPropagation();
+                void handleTogglePin();
+              }}
+              onDoubleClick={(event) => event.stopPropagation()}
+              aria-label={letter.pinned ? 'Unpin note' : 'Pin note'}
+              aria-pressed={letter.pinned}
+              className={`reaction-chip control-flat ml-auto inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 text-xs disabled:opacity-50 ${
+                letter.pinned ? 'reaction-chip-active' : ''
+              }`}
+            >
+              <PinOutlineIcon active={letter.pinned} className="h-3.5 w-3.5" />
+              <span className="font-mono-meta text-[11px]">
+                {letter.pinned ? 'pinned' : 'pin'}
+              </span>
+            </button>
+          ) : null}
         </div>
 
-        {reactionError ? (
+        {reactionError || pinError ? (
           <p role="alert" className="mt-2.5 text-xs text-[var(--accent-danger)]">
-            {reactionError}
+            {reactionError ?? pinError}
           </p>
         ) : null}
       </div>

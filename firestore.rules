@@ -36,6 +36,8 @@ rules_version = '2';
 //       be 0; public updates may increment by +1; owner updates may decrement by -1 >= 0).
 //   - sortOrder: int (optional for legacy compatibility; if present, must be int >= 0;
 //       owner-only on update).
+//   - pinned: bool (optional for legacy compatibility; must be false if present on create;
+//       owner-only on update).
 //
 // Subcollection: messages/{messageId}/comments
 // Document ID: {commentId} (Firestore auto-generated ID)
@@ -135,7 +137,7 @@ service cloud.firestore {
 
     function isValidMessage(data) {
       return data.keys().hasAll(['body', 'category', 'senderAlias', 'surface', 'createdAt', 'reply']) &&
-             data.keys().hasOnly(['body', 'category', 'senderAlias', 'surface', 'createdAt', 'reply', 'reactions', 'commentCount', 'sortOrder']) &&
+             data.keys().hasOnly(['body', 'category', 'senderAlias', 'surface', 'createdAt', 'reply', 'reactions', 'commentCount', 'sortOrder', 'pinned']) &&
              isValidTrimmedString(data.body, 3, 500) &&
              data.category in ['advice', 'question', 'random'] &&
              data.senderAlias is string && data.senderAlias.size() <= 32 &&
@@ -144,7 +146,8 @@ service cloud.firestore {
              isValidReplySchema(data.reply) &&
              (!('reactions' in data) || isValidReactionsMap(data.reactions)) &&
              (!('commentCount' in data) || (data.commentCount is int && data.commentCount >= 0)) &&
-             (!('sortOrder' in data) || (data.sortOrder is int && data.sortOrder >= 0));
+             (!('sortOrder' in data) || (data.sortOrder is int && data.sortOrder >= 0)) &&
+             (!('pinned' in data) || data.pinned is bool);
     }
 
     // Inner step check invoked only after confirming newData.reactions is a map
@@ -214,9 +217,10 @@ service cloud.firestore {
                        request.resource.data.reply == null &&
                        (!('reactions' in request.resource.data) || isValidInitialReactions(request.resource.data.reactions)) &&
                        (!('commentCount' in request.resource.data) || request.resource.data.commentCount == 0) &&
-                       (!('sortOrder' in request.resource.data) || (request.resource.data.sortOrder is int && request.resource.data.sortOrder >= 0));
+                       (!('sortOrder' in request.resource.data) || (request.resource.data.sortOrder is int && request.resource.data.sortOrder >= 0)) &&
+                       (!('pinned' in request.resource.data) || request.resource.data.pinned == false);
 
-      // Exactly five valid update paths; full post-update schema validated on all paths
+      // Exactly six valid update paths; full post-update schema validated on all paths
       allow update: if isValidMessage(request.resource.data) && (
                        // Path A: Owner reply update (compatible with legacy & new docs)
                        (isWallOwner() && onlyChangedFields(['reply']) && isValidReply(request.resource.data.reply)) ||
@@ -227,7 +231,9 @@ service cloud.firestore {
                        // Path D: Owner commentCount decrement
                        isValidCommentCountDecrement(resource.data, request.resource.data) ||
                        // Path E: Owner sortOrder update (drag-and-drop reorder)
-                       (isWallOwner() && onlyChangedFields(['sortOrder']) && 'sortOrder' in request.resource.data && request.resource.data.sortOrder is int && request.resource.data.sortOrder >= 0)
+                       (isWallOwner() && onlyChangedFields(['sortOrder']) && 'sortOrder' in request.resource.data && request.resource.data.sortOrder is int && request.resource.data.sortOrder >= 0) ||
+                       // Path F: Owner-only pin toggle
+                       (isWallOwner() && onlyChangedFields(['pinned']) && 'pinned' in request.resource.data && request.resource.data.pinned is bool)
                      );
 
       // Owner-only deletion

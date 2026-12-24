@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { CreateNoteForm } from '@/components/CreateNoteForm';
 import { NoteModal } from '@/components/NoteModal';
 import { NoteTile } from '@/components/NoteTile';
-import type { Letter } from '@/lib/letters';
+import { toggleLetterPin, type Letter } from '@/lib/letters';
 
 vi.mock('@/lib/letters', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/lib/letters')>();
@@ -12,6 +12,7 @@ vi.mock('@/lib/letters', async (importOriginal) => {
     ...actual,
     createLetter: vi.fn().mockResolvedValue('mock-id'),
     toggleLetterReaction: vi.fn().mockResolvedValue(undefined),
+    toggleLetterPin: vi.fn().mockResolvedValue(undefined),
     subscribeToComments: vi.fn((_id, onData) => {
       onData([]);
       return () => {};
@@ -34,6 +35,7 @@ const repliedLetter: Letter = {
   reactions: { heart: 3 },
   commentCount: 2,
   sortOrder: null,
+  pinned: false,
 };
 
 describe('CreateNoteForm', () => {
@@ -123,6 +125,21 @@ describe('NoteTile', () => {
     });
     expect(onDropCard).toHaveBeenCalledWith('source-note-99', '1');
   });
+
+  it('shows the 3D pin badge when pinned and restricts the pin toggle to the owner', () => {
+    const pinnedLetter: Letter = { ...repliedLetter, pinned: true };
+    const { rerender } = render(
+      <NoteTile letter={pinnedLetter} isOwner={false} onOpen={vi.fn()} />,
+    );
+
+    expect(screen.getByRole('img', { name: /pinned by ovi/i })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /unpin note/i })).not.toBeInTheDocument();
+
+    rerender(<NoteTile letter={pinnedLetter} isOwner={true} onOpen={vi.fn()} />);
+    const toggle = screen.getByRole('button', { name: /unpin note/i });
+    fireEvent.click(toggle);
+    expect(toggleLetterPin).toHaveBeenCalledWith('1', false);
+  });
 });
 
 describe('NoteModal', () => {
@@ -131,7 +148,13 @@ describe('NoteModal', () => {
 
     expect(screen.getByRole('dialog', { name: /full note/i })).toBeInTheDocument();
     expect(screen.getByPlaceholderText(/write a comment/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^pin$/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /edit reply/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /delete note/i })).toBeInTheDocument();
+  });
+
+  it('hides pin control from visitors', () => {
+    render(<NoteModal letter={repliedLetter} isOwner={false} onClose={vi.fn()} />);
+    expect(screen.queryByRole('button', { name: /^pin$/i })).not.toBeInTheDocument();
   });
 });

@@ -25,6 +25,7 @@ function makeLetter(overrides: Partial<Letter> & { id: string }): Letter {
     reactions: { heart: 0 },
     commentCount: 0,
     sortOrder: null,
+    pinned: false,
     ...overrides,
   };
 }
@@ -128,6 +129,17 @@ describe('sortLetters', () => {
 
   it('orders by custom sortOrder ascending, falling back to newest first', () => {
     expect(sortLetters(list).map((i) => i.id)).toEqual(['middle', 'older', 'newest']);
+  });
+
+  it('keeps pinned notes in their original position', () => {
+    const pinnedOldest = makeLetter({ ...newest, id: 'pinned-last', createdAt: new Date('2026-12-10T00:00:00Z'), sortOrder: 2, pinned: true });
+    const first = makeLetter({ ...older, id: 'first', sortOrder: 0, pinned: false });
+    const second = makeLetter({ ...middle, id: 'second', sortOrder: 1, pinned: false });
+    expect(sortLetters([pinnedOldest, second, first]).map((i) => i.id)).toEqual([
+      'first',
+      'second',
+      'pinned-last',
+    ]);
   });
 });
 

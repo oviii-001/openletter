@@ -104,6 +104,7 @@ export interface Letter {
   reactions: ReactionCounts;
   commentCount: number;
   sortOrder: number | null;
+  pinned: boolean;
 }
 
 export interface NoteComment {
@@ -184,6 +185,7 @@ export function mapLetterDoc(snapshot: QueryDocumentSnapshot<DocumentData>): Let
     reactions: normalizeReactions(data.reactions),
     commentCount,
     sortOrder,
+    pinned: data.pinned === true,
   };
 }
 
@@ -379,6 +381,19 @@ export async function clearLetterReply(letterId: string): Promise<void> {
   await updateDoc(doc(db, LETTERS_COLLECTION, letterId), {
     reply: null,
   });
+}
+
+/**
+ * Toggles whether a Letter displays the owner's pinned badge (owner-only, protected by Firestore Rules).
+ * Does not affect wall sort order.
+ */
+export async function toggleLetterPin(letterId: string, pinned: boolean): Promise<void> {
+  const db = getDb();
+  if (!db) {
+    throw new Error('Firebase is not configured.');
+  }
+
+  await updateDoc(doc(db, LETTERS_COLLECTION, letterId), { pinned });
 }
 
 /**

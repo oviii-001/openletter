@@ -3,7 +3,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 
 import { NoteComments } from '@/components/NoteComments';
-import { HeartIcon } from '@/components/ReactionIcons';
+import { HeartIcon, PinIcon3D } from '@/components/ReactionIcons';
 import { useLoveReaction } from '@/hooks/useLoveReaction';
 import {
   clearLetterReply,
@@ -13,6 +13,7 @@ import {
   REPLY_BODY_MAX,
   replySchema,
   replyToLetter,
+  toggleLetterPin,
   type Letter,
 } from '@/lib/letters';
 
@@ -28,6 +29,7 @@ export function NoteModal({ letter, isOwner, onClose }: NoteModalProps) {
   const [savingReply, setSavingReply] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [pinning, setPinning] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const {
     heartActive,
@@ -83,6 +85,21 @@ export function NoteModal({ letter, isOwner, onClose }: NoteModalProps) {
     }
   }
 
+  async function handleTogglePin() {
+    if (pinning) {
+      return;
+    }
+    setActionError(null);
+    setPinning(true);
+    try {
+      await toggleLetterPin(letter.id, !letter.pinned);
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Could not update pin.');
+    } finally {
+      setPinning(false);
+    }
+  }
+
   async function handleDelete() {
     setActionError(null);
     setDeleting(true);
@@ -117,6 +134,12 @@ export function NoteModal({ letter, isOwner, onClose }: NoteModalProps) {
               <time className="font-mono-meta text-xs text-[var(--ink-muted)]">
                 {formatLetterTimestamp(letter.createdAt)}
               </time>
+              {letter.pinned ? (
+                <span className="inline-flex items-center gap-1 font-mono-meta text-[11px] text-[var(--accent-solid)]">
+                  <PinIcon3D className="h-5 w-5" />
+                  pinned
+                </span>
+              ) : null}
             </div>
 
             <button
@@ -154,6 +177,14 @@ export function NoteModal({ letter, isOwner, onClose }: NoteModalProps) {
 
             {isOwner && !replyOpen && !confirmingDelete ? (
               <div className="flex items-center gap-4">
+                <button
+                  type="button"
+                  disabled={pinning}
+                  onClick={() => void handleTogglePin()}
+                  className="control-flat cursor-pointer font-mono-meta text-xs text-[var(--ink-secondary)] underline-offset-4 hover:text-[var(--ink-primary)] hover:underline disabled:opacity-50"
+                >
+                  {letter.pinned ? 'unpin' : 'pin'}
+                </button>
                 <button
                   type="button"
                   onClick={() => {
