@@ -91,6 +91,38 @@ describe('NoteTile', () => {
     expect(screen.getByText('4')).toBeInTheDocument();
     expect(onOpen).not.toHaveBeenCalled();
   });
+
+  it('enables drag-to-reorder only for the owner and passes source and target ids on drop', () => {
+    const onDropCard = vi.fn();
+    const { rerender } = render(
+      <NoteTile
+        letter={repliedLetter}
+        isOwner={false}
+        onOpen={vi.fn()}
+        onDropCard={onDropCard}
+      />,
+    );
+
+    const card = screen.getByRole('button', { name: /keep building things/i });
+    expect(card).toHaveAttribute('draggable', 'false');
+
+    rerender(
+      <NoteTile
+        letter={repliedLetter}
+        isOwner={true}
+        onOpen={vi.fn()}
+        onDropCard={onDropCard}
+      />,
+    );
+
+    expect(card).toHaveAttribute('draggable', 'true');
+    fireEvent.drop(card, {
+      dataTransfer: {
+        getData: (type: string) => (type === 'text/plain' ? 'source-note-99' : ''),
+      },
+    });
+    expect(onDropCard).toHaveBeenCalledWith('source-note-99', '1');
+  });
 });
 
 describe('NoteModal', () => {

@@ -14,15 +14,7 @@ import {
   sortLetters,
   subscribeToLetters,
   type Letter,
-  type SortMode,
 } from '@/lib/letters';
-
-const BASE_SORT_OPTIONS: ReadonlyArray<{ id: SortMode; label: string }> = [
-  { id: 'newest', label: 'Newest' },
-  { id: 'loved', label: 'Most loved' },
-  { id: 'discussed', label: 'Most commented' },
-  { id: 'oldest', label: 'Oldest' },
-];
 
 export function OpenletterApp() {
   const [letters, setLetters] = useState<Letter[]>([]);
@@ -32,7 +24,6 @@ export function OpenletterApp() {
   const [authReady, setAuthReady] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [accent, setAccent] = useState<AccentTheme>('red');
-  const [sortMode, setSortMode] = useState<SortMode>('newest');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [draggedId, setDraggedId] = useState<string | null>(null);
   const [dropTargetId, setDropTargetId] = useState<string | null>(null);
@@ -70,33 +61,23 @@ export function OpenletterApp() {
   }, []);
 
   const isOwner = Boolean(user && isOwnerEmail(user.email, user.emailVerified));
-  const hasCustomOrder = useMemo(
-    () => letters.some((letter) => letter.sortOrder !== null),
-    [letters],
-  );
 
-  const visibleLetters = useMemo(
-    () => sortLetters(letters, sortMode),
-    [letters, sortMode],
-  );
+  const visibleLetters = useMemo(() => sortLetters(letters), [letters]);
 
   const selectedLetter = selectedId
     ? letters.find((item) => item.id === selectedId) ?? null
     : null;
 
-  const sortOptions = hasCustomOrder || sortMode === 'custom'
-    ? [...BASE_SORT_OPTIONS, { id: 'custom' as const, label: 'Custom' }]
-    : BASE_SORT_OPTIONS;
-
-  async function handleDropCard(targetId: string) {
-    if (!isOwner || !draggedId || draggedId === targetId) {
+  async function handleDropCard(sourceId: string, targetId: string) {
+    const activeDraggedId = sourceId || draggedId;
+    if (!isOwner || !activeDraggedId || activeDraggedId === targetId) {
       setDraggedId(null);
       setDropTargetId(null);
       return;
     }
 
     const currentOrder = visibleLetters.map((item) => item.id);
-    const fromIndex = currentOrder.indexOf(draggedId);
+    const fromIndex = currentOrder.indexOf(activeDraggedId);
     const toIndex = currentOrder.indexOf(targetId);
     if (fromIndex === -1 || toIndex === -1) {
       setDraggedId(null);
@@ -112,8 +93,19 @@ export function OpenletterApp() {
     reordered.forEach((id, idx) => orderMap.set(id, idx));
 
     const previousLetters = letters;
+    const changedUpdates = letters
+      .map((item) => ({
+        id: item.id,
+        previous: item.sortOrder,
+        sortOrder: orderMap.get(item.id),
+      }))
+      .filter(
+        (entry): entry is { id: string; previous: number | null; sortOrder: number } =>
+          entry.sortOrder !== undefined && entry.sortOrder !== entry.previous,
+      )
+      .map(({ id, sortOrder }) => ({ id, sortOrder }));
+
     setReorderError(null);
-    setSortMode('custom');
     setLetters((prev) =>
       prev.map((item) => ({
         ...item,
@@ -124,7 +116,7 @@ export function OpenletterApp() {
     setDropTargetId(null);
 
     try {
-      await saveLetterOrder(reordered);
+      await saveLetterOrder(changedUpdates);
     } catch (err) {
       setLetters(previousLetters);
       setReorderError(
@@ -137,7 +129,7 @@ export function OpenletterApp() {
     <div className="relative min-h-screen bg-[var(--canvas-bg)] text-[var(--ink-primary)]">
       <BackgroundRippleEffect />
 
-      <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-5xl flex-col px-5 pt-4 pb-16 sm:px-8">
+      <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-[1600px] flex-col px-5 pt-4 pb-16 sm:px-8 lg:px-10">
         <FloatingHeader
           accent={accent}
           onAccentChange={setAccent}
@@ -155,7 +147,7 @@ export function OpenletterApp() {
           </p>
         ) : null}
 
-        <main className="grid flex-1 grid-cols-1 items-start gap-10 lg:grid-cols-[370px_minmax(0,1fr)] lg:gap-12">
+        <main className="grid flex-1 grid-cols-1 items-start gap-10 lg:grid-cols-[340px_minmax(0,1fr)] lg:gap-10">
           {/* Left sticky column: identity + composer */}
           <aside className="flex flex-col gap-6 lg:sticky lg:top-24">
             <div>
@@ -176,38 +168,13 @@ export function OpenletterApp() {
             <CreateNoteForm />
           </aside>
 
-          {/* Right column: sort bar + compact Google Keep masonry */}
+          {/* Right column: compact Google Keep masonry */}
           <section aria-label="Public notes" className="min-w-0">
-            {!loading && !wallError && letters.length > 1 ? (
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                <div
-                  role="group"
-                  aria-label="Sort notes"
-                  className="flex flex-wrap items-center gap-1"
-                >
-                  {sortOptions.map((option) => {
-                    const active = sortMode === option.id;
-                    return (
-                      <button
-                        key={option.id}
-                        type="button"
-                        onClick={() => setSortMode(option.id)}
-                        aria-pressed={active}
-                        className={`sort-pill control-flat cursor-pointer rounded-full px-3 py-1 font-mono-meta text-[11px] ${
-                          active ? 'sort-pill-active' : ''
-                        }`}
-                      >
-                        {option.label}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {isOwner ? (
-                  <span className="font-mono-meta text-[11px] text-[var(--ink-muted)]">
-                    drag to reorder
-                  </span>
-                ) : null}
+            {isOwner && !loading && !wallError && letters.length > 1 ? (
+              <div className="mb-3 flex justify-end">
+                <span className="font-mono-meta text-[11px] text-[var(--ink-muted)]">
+                  drag to reorder
+                </span>
               </div>
             ) : null}
 
@@ -221,10 +188,15 @@ export function OpenletterApp() {
             ) : null}
 
             {loading ? (
-              <div aria-live="polite" className="columns-1 gap-4 sm:columns-2">
-                <div className="note-tile mb-4 h-36 break-inside-avoid rounded-2xl opacity-55" />
-                <div className="note-tile mb-4 h-44 break-inside-avoid rounded-2xl opacity-45" />
-                <div className="note-tile mb-4 h-28 break-inside-avoid rounded-2xl opacity-35" />
+              <div
+                aria-live="polite"
+                className="grid items-start gap-4 [grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))]"
+              >
+                <div className="note-tile h-36 rounded-2xl opacity-55" />
+                <div className="note-tile h-44 rounded-2xl opacity-45" />
+                <div className="note-tile h-28 rounded-2xl opacity-35" />
+                <div className="note-tile h-40 rounded-2xl opacity-35" />
+                <div className="note-tile h-32 rounded-2xl opacity-30" />
               </div>
             ) : null}
 
@@ -249,7 +221,7 @@ export function OpenletterApp() {
             ) : null}
 
             {!loading && !wallError && letters.length > 0 ? (
-              <div className="columns-1 gap-4 sm:columns-2">
+              <div className="grid items-start gap-4 [grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))]">
                 {visibleLetters.map((letter) => (
                   <NoteTile
                     key={letter.id}
@@ -262,7 +234,9 @@ export function OpenletterApp() {
                     }
                     onDragStartCard={(id) => setDraggedId(id)}
                     onDragOverCard={(id) => setDropTargetId(id)}
-                    onDropCard={(id) => void handleDropCard(id)}
+                    onDropCard={(sourceId, targetId) =>
+                      void handleDropCard(sourceId, targetId)
+                    }
                     onDragEndCard={() => {
                       setDraggedId(null);
                       setDropTargetId(null);

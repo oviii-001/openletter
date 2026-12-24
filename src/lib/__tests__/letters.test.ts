@@ -126,12 +126,8 @@ describe('sortLetters', () => {
   });
   const list = [older, middle, newest];
 
-  it('sorts by newest, oldest, loved, discussed, and custom', () => {
-    expect(sortLetters(list, 'newest').map((i) => i.id)).toEqual(['newest', 'middle', 'older']);
-    expect(sortLetters(list, 'oldest').map((i) => i.id)).toEqual(['older', 'middle', 'newest']);
-    expect(sortLetters(list, 'loved').map((i) => i.id)).toEqual(['older', 'middle', 'newest']);
-    expect(sortLetters(list, 'discussed').map((i) => i.id)).toEqual(['middle', 'older', 'newest']);
-    expect(sortLetters(list, 'custom').map((i) => i.id)).toEqual(['middle', 'older', 'newest']);
+  it('orders by custom sortOrder ascending, falling back to newest first', () => {
+    expect(sortLetters(list).map((i) => i.id)).toEqual(['middle', 'older', 'newest']);
   });
 });
 

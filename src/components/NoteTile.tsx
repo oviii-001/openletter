@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type DragEvent } from 'react';
+import { useRef, useState, type DragEvent } from 'react';
 
 import { CommentIcon, HeartIcon } from '@/components/ReactionIcons';
 import { useLoveReaction } from '@/hooks/useLoveReaction';
@@ -18,7 +18,7 @@ interface NoteTileProps {
   isDropTarget?: boolean;
   onDragStartCard?: (letterId: string) => void;
   onDragOverCard?: (letterId: string) => void;
-  onDropCard?: (targetId: string) => void;
+  onDropCard?: (sourceId: string, targetId: string) => void;
   onDragEndCard?: () => void;
 }
 
@@ -34,6 +34,7 @@ export function NoteTile({
   onDragEndCard,
 }: NoteTileProps) {
   const [burstActive, setBurstActive] = useState(false);
+  const didDragRef = useRef(false);
 
   const isLong = letter.body.length > 220;
 
@@ -52,6 +53,7 @@ export function NoteTile({
     if (!isOwner) {
       return;
     }
+    didDragRef.current = true;
     event.dataTransfer.effectAllowed = 'move';
     event.dataTransfer.setData('text/plain', letter.id);
     onDragStartCard?.(letter.id);
@@ -71,7 +73,16 @@ export function NoteTile({
       return;
     }
     event.preventDefault();
-    onDropCard?.(letter.id);
+    event.stopPropagation();
+    const sourceId = event.dataTransfer.getData('text/plain');
+    onDropCard?.(sourceId, letter.id);
+  }
+
+  function handleDragEnd() {
+    onDragEndCard?.();
+    window.setTimeout(() => {
+      didDragRef.current = false;
+    }, 0);
   }
 
   return (
@@ -80,8 +91,13 @@ export function NoteTile({
       onDragStart={handleDragStart}
       onDragOver={handleDragOver}
       onDrop={handleDrop}
-      onDragEnd={onDragEndCard}
-      onClick={() => onOpen(letter.id)}
+      onDragEnd={handleDragEnd}
+      onClick={() => {
+        if (didDragRef.current) {
+          return;
+        }
+        onOpen(letter.id);
+      }}
       onDoubleClick={() => void toggleLove(true)}
       role="button"
       tabIndex={0}
@@ -91,7 +107,7 @@ export function NoteTile({
           onOpen(letter.id);
         }
       }}
-      className={`note-tile control-flat mb-4 break-inside-avoid overflow-hidden rounded-2xl text-left ${
+      className={`note-tile control-flat overflow-hidden rounded-2xl text-left ${
         isOwner ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer'
       } ${isDragging ? 'opacity-45' : ''} ${isDropTarget ? 'note-tile-drop-target' : ''}`}
     >

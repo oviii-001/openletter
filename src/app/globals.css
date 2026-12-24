@@ -161,27 +161,13 @@ body {
 
 .note-tile-drop-target {
   border-color: var(--accent-solid);
+  background-color: var(--chip-active-bg);
 }
 
 .modal-scrim {
   background-color: var(--scrim-bg);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-}
-
-.sort-pill {
-  color: var(--ink-muted);
-  border: 1px solid transparent;
-}
-
-.sort-pill:hover {
-  color: var(--ink-primary);
-}
-
-.sort-pill-active {
-  color: var(--ink-primary);
-  background-color: var(--chip-bg-hover);
-  border-color: var(--border-subtle);
 }
 
 .note-reply-band {
