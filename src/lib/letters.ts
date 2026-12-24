@@ -103,7 +103,10 @@ export interface Letter {
   reply: LetterReply | null;
   reactions: ReactionCounts;
   commentCount: number;
+  sortOrder: number | null;
 }
+
+export type SortMode = 'newest' | 'oldest' | 'loved' | 'discussed' | 'custom';
 
 export interface NoteComment {
   id: string;
@@ -169,6 +172,12 @@ export function mapLetterDoc(snapshot: QueryDocumentSnapshot<DocumentData>): Let
       ? Math.floor(rawCount)
       : 0;
 
+  const rawSort = data.sortOrder;
+  const sortOrder =
+    typeof rawSort === 'number' && Number.isFinite(rawSort) && rawSort >= 0
+      ? Math.floor(rawSort)
+      : null;
+
   return {
     id: snapshot.id,
     body: typeof data.body === 'string' ? data.body : '',
@@ -179,6 +188,7 @@ export function mapLetterDoc(snapshot: QueryDocumentSnapshot<DocumentData>): Let
     reply,
     reactions: normalizeReactions(data.reactions),
     commentCount,
+    sortOrder,
   };
 }
 
@@ -227,6 +237,63 @@ export function formatLetterTimestamp(date: Date | null): string {
     day: 'numeric',
     year: date.getFullYear() !== new Date().getFullYear() ? 'numeric' : undefined,
   }).format(date);
+}
+
+function getCreatedTime(letter: Letter): number {
+  return letter.createdAt ? letter.createdAt.getTime() : Number.MAX_SAFE_INTEGER;
+}
+
+/**
+ * Returns a sorted copy of the Letters array according to the selected SortMode.
+ */
+export function sortLetters(letters: Letter[], mode: SortMode): Letter[] {
+  const copy = [...letters];
+  switch (mode) {
+    case 'oldest':
+      return copy.sort((a, b) => getCreatedTime(a) - getCreatedTime(b));
+    case 'loved':
+      return copy.sort((a, b) => {
+        const diff = (b.reactions?.heart ?? 0) - (a.reactions?.heart ?? 0);
+        return diff !== 0 ? diff : getCreatedTime(b) - getCreatedTime(a);
+      });
+    case 'discussed':
+      return copy.sort((a, b) => {
+        const diff = b.commentCount - a.commentCount;
+        return diff !== 0 ? diff : getCreatedTime(b) - getCreatedTime(a);
+      });
+    case 'custom':
+      return copy.sort((a, b) => {
+        if (a.sortOrder !== null && b.sortOrder !== null) {
+          return a.sortOrder - b.sortOrder;
+        }
+        if (a.sortOrder !== null) {
+          return -1;
+        }
+        if (b.sortOrder !== null) {
+          return 1;
+        }
+        return getCreatedTime(b) - getCreatedTime(a);
+      });
+    case 'newest':
+    default:
+      return copy.sort((a, b) => getCreatedTime(b) - getCreatedTime(a));
+  }
+}
+
+/**
+ * Persists custom card ordering (owner-only, protected by Firestore Rules).
+ */
+export async function saveLetterOrder(orderedIds: string[]): Promise<void> {
+  const db = getDb();
+  if (!db) {
+    throw new Error('Firebase is not configured.');
+  }
+
+  const batch = writeBatch(db);
+  orderedIds.forEach((id, index) => {
+    batch.update(doc(db, LETTERS_COLLECTION, id), { sortOrder: index });
+  });
+  await batch.commit();
 }
 
 /**

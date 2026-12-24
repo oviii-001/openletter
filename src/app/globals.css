@@ -58,6 +58,7 @@
   --chip-border: rgba(255, 255, 255, 0.08);
   --chip-active-bg: rgba(230, 57, 70, 0.14);
   --chip-active-border: rgba(244, 63, 94, 0.4);
+  --scrim-bg: rgba(8, 8, 8, 0.82);
 
   /* Typography */
   --font-display: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
@@ -156,6 +157,31 @@ body {
 
 .note-tile:hover {
   border-color: var(--border-strong);
+}
+
+.note-tile-drop-target {
+  border-color: var(--accent-solid);
+}
+
+.modal-scrim {
+  background-color: var(--scrim-bg);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.sort-pill {
+  color: var(--ink-muted);
+  border: 1px solid transparent;
+}
+
+.sort-pill:hover {
+  color: var(--ink-primary);
+}
+
+.sort-pill-active {
+  color: var(--ink-primary);
+  background-color: var(--chip-bg-hover);
+  border-color: var(--border-subtle);
 }
 
 .note-reply-band {

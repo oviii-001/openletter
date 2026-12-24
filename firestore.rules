@@ -32,6 +32,8 @@ rules_version = '2';
 //       Allowed keys only: 'heart' | 'fire' | 'laugh' | 'wow' | 'tears' (each int >= 0).
 //   - commentCount: int (optional for legacy compatibility; if present on create, must
 //       be 0; public updates may increment by +1; owner updates may decrement by -1 >= 0).
+//   - sortOrder: int (optional for legacy compatibility; if present, must be int >= 0;
+//       owner-only on update).
 //
 // Subcollection: messages/{messageId}/comments
 // Document ID: {commentId} (Firestore auto-generated ID)
@@ -156,7 +158,7 @@ service cloud.firestore {
 
     function isValidMessage(data) {
       return data.keys().hasAll(['body', 'category', 'senderAlias', 'surface', 'createdAt', 'reply']) &&
-             data.keys().hasOnly(['body', 'category', 'senderAlias', 'surface', 'createdAt', 'reply', 'reactions', 'commentCount']) &&
+             data.keys().hasOnly(['body', 'category', 'senderAlias', 'surface', 'createdAt', 'reply', 'reactions', 'commentCount', 'sortOrder']) &&
              isValidTrimmedString(data.body, 3, 500) &&
              data.category in ['advice', 'question', 'random'] &&
              data.senderAlias is string && data.senderAlias.size() <= 32 &&
@@ -164,7 +166,8 @@ service cloud.firestore {
              data.createdAt is timestamp &&
              isValidReplySchema(data.reply) &&
              (!('reactions' in data) || isValidReactionsMap(data.reactions)) &&
-             (!('commentCount' in data) || (data.commentCount is int && data.commentCount >= 0));
+             (!('commentCount' in data) || (data.commentCount is int && data.commentCount >= 0)) &&
+             (!('sortOrder' in data) || (data.sortOrder is int && data.sortOrder >= 0));
     }
 
     function isValidReactionStep(oldData, newData, key) {
@@ -242,9 +245,10 @@ service cloud.firestore {
                        request.resource.data.createdAt == request.time &&
                        request.resource.data.reply == null &&
                        (!('reactions' in request.resource.data) || isValidInitialReactions(request.resource.data.reactions)) &&
-                       (!('commentCount' in request.resource.data) || request.resource.data.commentCount == 0);
+                       (!('commentCount' in request.resource.data) || request.resource.data.commentCount == 0) &&
+                       (!('sortOrder' in request.resource.data) || (request.resource.data.sortOrder is int && request.resource.data.sortOrder >= 0));
 
-      // Exactly four valid update paths; full post-update schema validated on all paths
+      // Exactly five valid update paths; full post-update schema validated on all paths
       allow update: if isValidMessage(request.resource.data) && (
                        // Path A: Owner reply update (compatible with legacy & new docs)
                        (isWallOwner() && onlyChangedFields(['reply']) && isValidReply(request.resource.data.reply)) ||
@@ -253,7 +257,9 @@ service cloud.firestore {
                        // Path C: Public commentCount increment
                        isValidCommentCountIncrement(resource.data, request.resource.data) ||
                        // Path D: Owner commentCount decrement
-                       isValidCommentCountDecrement(resource.data, request.resource.data)
+                       isValidCommentCountDecrement(resource.data, request.resource.data) ||
+                       // Path E: Owner sortOrder update (drag-and-drop reorder)
+                       (isWallOwner() && onlyChangedFields(['sortOrder']) && 'sortOrder' in request.resource.data && request.resource.data.sortOrder is int && request.resource.data.sortOrder >= 0)
                      );
 
       // Owner-only deletion

@@ -9,7 +9,24 @@ import {
   LETTER_BODY_MAX,
   replySchema,
   SENDER_ALIAS_MAX,
+  sortLetters,
+  type Letter,
 } from '@/lib/letters';
+
+function makeLetter(overrides: Partial<Letter> & { id: string }): Letter {
+  return {
+    body: 'Sample note body',
+    category: 'random',
+    senderAlias: '',
+    surface: 'paper',
+    createdAt: new Date('2026-12-24T00:00:00Z'),
+    reply: null,
+    reactions: { heart: 0, fire: 0, laugh: 0, wow: 0, tears: 0 },
+    commentCount: 0,
+    sortOrder: null,
+    ...overrides,
+  };
+}
 
 describe('createLetterSchema', () => {
   it('accepts a valid advice letter with defaults', () => {
@@ -81,6 +98,39 @@ describe('createCommentSchema', () => {
         senderAlias: 'x'.repeat(SENDER_ALIAS_MAX + 1),
       }).success,
     ).toBe(false);
+  });
+});
+
+describe('sortLetters', () => {
+  const older = makeLetter({
+    id: 'older',
+    createdAt: new Date('2026-12-20T00:00:00Z'),
+    reactions: { heart: 8, fire: 0, laugh: 0, wow: 0, tears: 0 },
+    commentCount: 1,
+    sortOrder: 1,
+  });
+  const middle = makeLetter({
+    id: 'middle',
+    createdAt: new Date('2026-12-22T00:00:00Z'),
+    reactions: { heart: 2, fire: 0, laugh: 0, wow: 0, tears: 0 },
+    commentCount: 5,
+    sortOrder: 0,
+  });
+  const newest = makeLetter({
+    id: 'newest',
+    createdAt: new Date('2026-12-24T00:00:00Z'),
+    reactions: { heart: 1, fire: 0, laugh: 0, wow: 0, tears: 0 },
+    commentCount: 0,
+    sortOrder: null,
+  });
+  const list = [older, middle, newest];
+
+  it('sorts by newest, oldest, loved, discussed, and custom', () => {
+    expect(sortLetters(list, 'newest').map((i) => i.id)).toEqual(['newest', 'middle', 'older']);
+    expect(sortLetters(list, 'oldest').map((i) => i.id)).toEqual(['older', 'middle', 'newest']);
+    expect(sortLetters(list, 'loved').map((i) => i.id)).toEqual(['older', 'middle', 'newest']);
+    expect(sortLetters(list, 'discussed').map((i) => i.id)).toEqual(['middle', 'older', 'newest']);
+    expect(sortLetters(list, 'custom').map((i) => i.id)).toEqual(['middle', 'older', 'newest']);
   });
 });
 

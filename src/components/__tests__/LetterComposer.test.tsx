@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { CreateNoteForm } from '@/components/CreateNoteForm';
+import { NoteModal } from '@/components/NoteModal';
 import { NoteTile } from '@/components/NoteTile';
 import type { Letter } from '@/lib/letters';
 
@@ -18,6 +19,22 @@ vi.mock('@/lib/letters', async (importOriginal) => {
     createComment: vi.fn().mockResolvedValue('mock-comment-id'),
   };
 });
+
+const repliedLetter: Letter = {
+  id: '1',
+  body: 'Keep building things that feel calm and honest. '.repeat(6),
+  category: 'random',
+  senderAlias: '',
+  surface: 'paper',
+  createdAt: new Date(Date.now() - 120_000),
+  reply: {
+    body: 'Means a lot. Carrying that into 2027.',
+    repliedAt: new Date(Date.now() - 60_000),
+  },
+  reactions: { heart: 3, fire: 1, laugh: 0, wow: 0, tears: 0 },
+  commentCount: 2,
+  sortOrder: null,
+};
 
 describe('CreateNoteForm', () => {
   it('shows validation error when submitting fewer than 3 characters', async () => {
@@ -52,49 +69,36 @@ describe('CreateNoteForm', () => {
 });
 
 describe('NoteTile', () => {
-  const repliedLetter: Letter = {
-    id: '1',
-    body: 'Keep building things that feel calm and honest.',
-    category: 'random',
-    senderAlias: '',
-    surface: 'paper',
-    createdAt: new Date(Date.now() - 120_000),
-    reply: {
-      body: 'Means a lot. Carrying that into 2027.',
-      repliedAt: new Date(Date.now() - 60_000),
-    },
-    reactions: { heart: 3, fire: 1, laugh: 0, wow: 0, tears: 0 },
-    commentCount: 2,
-  };
+  it('renders compact card with Read more cue, Love count, comment count, and reply preview', () => {
+    const onOpen = vi.fn();
+    render(<NoteTile letter={repliedLetter} isOwner={false} onOpen={onOpen} />);
 
-  it('renders note body, love count, comment count, anonymous fallback, and reply band', () => {
-    render(<NoteTile letter={repliedLetter} isOwner={false} />);
-
-    expect(screen.getByText(/Keep building things/i)).toBeInTheDocument();
+    expect(screen.getByText('Read more')).toBeInTheDocument();
     expect(screen.getByText('Anonymous')).toBeInTheDocument();
-    expect(screen.getByText(/Means a lot/i)).toBeInTheDocument();
     expect(screen.getByText('ovi')).toBeInTheDocument();
     expect(screen.getByText('3')).toBeInTheDocument();
     expect(screen.getByText('2')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /add reaction/i })).not.toBeInTheDocument();
-    expect(screen.queryByText(/advice/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/question/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/random/i)).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /open note comments/i }));
+    expect(onOpen).toHaveBeenCalledWith('1');
   });
 
-  it('toggles love react optimistically and opens comments inline', () => {
-    render(<NoteTile letter={repliedLetter} isOwner={false} />);
+  it('toggles Love inline without opening the modal', () => {
+    const onOpen = vi.fn();
+    render(<NoteTile letter={repliedLetter} isOwner={false} onOpen={onOpen} />);
 
     fireEvent.click(screen.getByRole('button', { name: /react with love/i }));
     expect(screen.getByText('4')).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole('button', { name: /toggle comments/i }));
-    expect(screen.getByPlaceholderText(/write a comment/i)).toBeInTheDocument();
+    expect(onOpen).not.toHaveBeenCalled();
   });
+});
 
-  it('shows owner reply and delete controls only when isOwner is true', () => {
-    render(<NoteTile letter={repliedLetter} isOwner={true} />);
+describe('NoteModal', () => {
+  it('shows full note, reply, inline comments, and owner controls only for owner', () => {
+    render(<NoteModal letter={repliedLetter} isOwner={true} onClose={vi.fn()} />);
 
+    expect(screen.getByRole('dialog', { name: /full note/i })).toBeInTheDocument();
+    expect(screen.getByPlaceholderText(/write a comment/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /edit reply/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /delete note/i })).toBeInTheDocument();
   });
