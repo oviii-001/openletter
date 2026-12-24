@@ -1,10 +1,27 @@
+<div align="center">
+
+<img src="docs/logo.svg" alt="Openletter Logo" width="76" />
+
 # Openletter
 
-A minimal, real-time anonymous message wall built for the end of 2026. Visitors drop advice, memories, questions, or random notes that publish straight to a public wall; only the owner can reply, pin, reorder, or moderate.
+[![Next.js](https://img.shields.io/badge/Next.js-16-000000?style=flat&logo=nextdotjs&logoColor=white)](https://nextjs.org)
+[![React](https://img.shields.io/badge/React-19-149eca?style=flat&logo=react&logoColor=white)](https://react.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178c6?style=flat&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-v4-06b6d4?style=flat&logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
+[![Firebase](https://img.shields.io/badge/Firebase-Firestore%20%26%20Auth-ffca28?style=flat&logo=firebase&logoColor=000)](https://firebase.google.com)
+[![Vitest](https://img.shields.io/badge/Tests-Vitest-6e9f18?style=flat&logo=vitest&logoColor=white)](https://vitest.dev)
 
-**Live:** [openletter-2026.web.app](https://openletter-2026.web.app)
+**A minimal, real-time anonymous message wall for the end of 2026 — flat obsidian surfaces, crisp hairlines, and instant replies.**
+
+[🌐 Live Site](https://openletter-2026.web.app) • [✨ Features](#features) • [🏗️ Architecture](#project-structure) • [🔒 Security](#firestore-data-model--security) • [🔧 Setup](#local-development)
+
+<br />
 
 ![Openletter live preview](docs/preview.png)
+
+</div>
+
+---
 
 ## Why I Built This
 
