@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type DragEvent } from 'react';
+import { useRef, useState, type DragEvent } from 'react';
 
 import { CommentIcon, HeartIcon } from '@/components/ReactionIcons';
 import {
@@ -39,8 +39,11 @@ export function NoteTile({
   );
   const [heartDelta, setHeartDelta] = useState(0);
   const [burstActive, setBurstActive] = useState(false);
+  const [reactionError, setReactionError] = useState<string | null>(null);
+  const reactingRef = useRef(false);
 
-  const heartCount = Math.max(0, (letter.reactions?.heart ?? 0) + heartDelta);
+  const serverHeartCount = letter.reactions?.heart ?? 0;
+  const heartCount = Math.max(0, serverHeartCount + heartDelta);
   const isLong = letter.body.length > 220;
 
   function triggerHeartBurst() {
@@ -53,11 +56,24 @@ export function NoteTile({
       triggerHeartBurst();
       return;
     }
+    if (reactingRef.current) {
+      return;
+    }
 
     const prevActive = heartActive;
     const nextActive = !prevActive;
     const delta: 1 | -1 = nextActive ? 1 : -1;
 
+    setReactionError(null);
+
+    // Avoid sending an invalid -1 decrement when Firestore is already at 0.
+    if (delta === -1 && serverHeartCount <= 0) {
+      setHeartActive(false);
+      setUserReaction(letter.id, 'heart', false);
+      return;
+    }
+
+    reactingRef.current = true;
     setHeartActive(nextActive);
     setHeartDelta((prev) => prev + delta);
     setUserReaction(letter.id, 'heart', nextActive);
@@ -72,6 +88,9 @@ export function NoteTile({
       setHeartActive(prevActive);
       setHeartDelta((prev) => prev - delta);
       setUserReaction(letter.id, 'heart', prevActive);
+      setReactionError('Could not save reaction.');
+    } finally {
+      reactingRef.current = false;
     }
   }
 
@@ -161,6 +180,7 @@ export function NoteTile({
               event.stopPropagation();
               void handleToggleLove();
             }}
+            onDoubleClick={(event) => event.stopPropagation()}
             aria-label={heartActive ? 'Remove Love reaction' : 'React with Love'}
             aria-pressed={heartActive}
             className={`reaction-chip control-flat inline-flex cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1 text-xs ${
@@ -181,6 +201,7 @@ export function NoteTile({
               event.stopPropagation();
               onOpen(letter.id);
             }}
+            onDoubleClick={(event) => event.stopPropagation()}
             aria-label="Open note comments"
             className="reaction-chip control-flat inline-flex cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1 text-xs"
           >
@@ -190,6 +211,12 @@ export function NoteTile({
             </span>
           </button>
         </div>
+
+        {reactionError ? (
+          <p role="alert" className="mt-2.5 text-xs text-[var(--accent-danger)]">
+            {reactionError}
+          </p>
+        ) : null}
       </div>
 
       {/* Compact attached reply preview band */}

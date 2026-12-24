@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 
 import { NoteComments } from '@/components/NoteComments';
 import { HeartIcon } from '@/components/ReactionIcons';
@@ -34,8 +34,10 @@ export function NoteModal({ letter, isOwner, onClose }: NoteModalProps) {
     getUserReactions(letter.id).includes('heart'),
   );
   const [heartDelta, setHeartDelta] = useState(0);
+  const reactingRef = useRef(false);
 
-  const heartCount = Math.max(0, (letter.reactions?.heart ?? 0) + heartDelta);
+  const serverHeartCount = letter.reactions?.heart ?? 0;
+  const heartCount = Math.max(0, serverHeartCount + heartDelta);
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
@@ -48,11 +50,24 @@ export function NoteModal({ letter, isOwner, onClose }: NoteModalProps) {
   }, [onClose]);
 
   async function handleToggleLove() {
+    if (reactingRef.current) {
+      return;
+    }
+
     const prevActive = heartActive;
     const nextActive = !prevActive;
     const delta: 1 | -1 = nextActive ? 1 : -1;
 
     setActionError(null);
+
+    // Avoid sending an invalid -1 decrement when Firestore is already at 0.
+    if (delta === -1 && serverHeartCount <= 0) {
+      setHeartActive(false);
+      setUserReaction(letter.id, 'heart', false);
+      return;
+    }
+
+    reactingRef.current = true;
     setHeartActive(nextActive);
     setHeartDelta((prev) => prev + delta);
     setUserReaction(letter.id, 'heart', nextActive);
@@ -65,6 +80,8 @@ export function NoteModal({ letter, isOwner, onClose }: NoteModalProps) {
       setHeartDelta((prev) => prev - delta);
       setUserReaction(letter.id, 'heart', prevActive);
       setActionError('Could not save reaction.');
+    } finally {
+      reactingRef.current = false;
     }
   }
 
