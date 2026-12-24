@@ -26,7 +26,7 @@ export type LetterCategory = (typeof LETTER_CATEGORIES)[number];
 export const LETTER_SURFACES = ['paper', 'sand', 'sage', 'blush', 'dusk'] as const;
 export type LetterSurface = (typeof LETTER_SURFACES)[number];
 
-export const REACTION_TYPES = ['heart', 'fire', 'laugh', 'wow', 'tears'] as const;
+export const REACTION_TYPES = ['heart'] as const;
 export type ReactionType = (typeof REACTION_TYPES)[number];
 export type ReactionCounts = Record<ReactionType, number>;
 
@@ -43,7 +43,7 @@ export const WALL_QUERY_LIMIT = 100;
 export const COMMENT_QUERY_LIMIT = 50;
 
 export function createEmptyReactions(): ReactionCounts {
-  return { heart: 0, fire: 0, laugh: 0, wow: 0, tears: 0 };
+  return { heart: 0 };
 }
 
 export const createLetterSchema = z.object({
@@ -141,12 +141,9 @@ function normalizeReactions(raw: unknown): ReactionCounts {
   if (!raw || typeof raw !== 'object') {
     return counts;
   }
-  const map = raw as Record<string, unknown>;
-  for (const key of REACTION_TYPES) {
-    const val = map[key];
-    if (typeof val === 'number' && Number.isFinite(val) && val > 0) {
-      counts[key] = Math.floor(val);
-    }
+  const val = (raw as Record<string, unknown>).heart;
+  if (typeof val === 'number' && Number.isFinite(val) && val > 0) {
+    counts.heart = Math.floor(val);
   }
   return counts;
 }
@@ -350,11 +347,10 @@ export async function createLetter(input: CreateLetterInput): Promise<string> {
 }
 
 /**
- * Atomically increments or decrements a single reaction counter on a Letter.
+ * Atomically increments or decrements the Love reaction counter on a Letter.
  */
 export async function toggleLetterReaction(
   letterId: string,
-  type: ReactionType,
   delta: 1 | -1,
 ): Promise<void> {
   const db = getDb();
@@ -363,7 +359,7 @@ export async function toggleLetterReaction(
   }
 
   await updateDoc(doc(db, LETTERS_COLLECTION, letterId), {
-    [`reactions.${type}`]: increment(delta),
+    'reactions.heart': increment(delta),
   });
 }
 

@@ -1,15 +1,14 @@
 'use client';
 
-import { useRef, useState, type DragEvent } from 'react';
+import { useState, type DragEvent } from 'react';
 
 import { CommentIcon, HeartIcon } from '@/components/ReactionIcons';
+import { useLoveReaction } from '@/hooks/useLoveReaction';
 import {
   formatLetterTimestamp,
   formatSenderAlias,
-  toggleLetterReaction,
   type Letter,
 } from '@/lib/letters';
-import { getUserReactions, setUserReaction } from '@/lib/reactions-storage';
 
 interface NoteTileProps {
   letter: Letter;
@@ -34,16 +33,8 @@ export function NoteTile({
   onDropCard,
   onDragEndCard,
 }: NoteTileProps) {
-  const [heartActive, setHeartActive] = useState<boolean>(() =>
-    getUserReactions(letter.id).includes('heart'),
-  );
-  const [heartDelta, setHeartDelta] = useState(0);
   const [burstActive, setBurstActive] = useState(false);
-  const [reactionError, setReactionError] = useState<string | null>(null);
-  const reactingRef = useRef(false);
 
-  const serverHeartCount = letter.reactions?.heart ?? 0;
-  const heartCount = Math.max(0, serverHeartCount + heartDelta);
   const isLong = letter.body.length > 220;
 
   function triggerHeartBurst() {
@@ -51,48 +42,11 @@ export function NoteTile({
     window.setTimeout(() => setBurstActive(false), 520);
   }
 
-  async function handleToggleLove(forceAdd = false) {
-    if (forceAdd && heartActive) {
-      triggerHeartBurst();
-      return;
-    }
-    if (reactingRef.current) {
-      return;
-    }
-
-    const prevActive = heartActive;
-    const nextActive = !prevActive;
-    const delta: 1 | -1 = nextActive ? 1 : -1;
-
-    setReactionError(null);
-
-    // Avoid sending an invalid -1 decrement when Firestore is already at 0.
-    if (delta === -1 && serverHeartCount <= 0) {
-      setHeartActive(false);
-      setUserReaction(letter.id, 'heart', false);
-      return;
-    }
-
-    reactingRef.current = true;
-    setHeartActive(nextActive);
-    setHeartDelta((prev) => prev + delta);
-    setUserReaction(letter.id, 'heart', nextActive);
-    if (nextActive) {
-      triggerHeartBurst();
-    }
-
-    try {
-      await toggleLetterReaction(letter.id, 'heart', delta);
-      setHeartDelta((prev) => prev - delta);
-    } catch {
-      setHeartActive(prevActive);
-      setHeartDelta((prev) => prev - delta);
-      setUserReaction(letter.id, 'heart', prevActive);
-      setReactionError('Could not save reaction.');
-    } finally {
-      reactingRef.current = false;
-    }
-  }
+  const { heartActive, heartCount, reactionError, toggleLove } = useLoveReaction(
+    letter.id,
+    letter.reactions?.heart ?? 0,
+    { onActivate: triggerHeartBurst },
+  );
 
   function handleDragStart(event: DragEvent<HTMLElement>) {
     if (!isOwner) {
@@ -128,7 +82,7 @@ export function NoteTile({
       onDrop={handleDrop}
       onDragEnd={onDragEndCard}
       onClick={() => onOpen(letter.id)}
-      onDoubleClick={() => void handleToggleLove(true)}
+      onDoubleClick={() => void toggleLove(true)}
       role="button"
       tabIndex={0}
       onKeyDown={(event) => {
@@ -178,7 +132,7 @@ export function NoteTile({
             type="button"
             onClick={(event) => {
               event.stopPropagation();
-              void handleToggleLove();
+              void toggleLove();
             }}
             onDoubleClick={(event) => event.stopPropagation()}
             aria-label={heartActive ? 'Remove Love reaction' : 'React with Love'}

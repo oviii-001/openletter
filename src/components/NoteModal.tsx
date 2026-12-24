@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 
 import { NoteComments } from '@/components/NoteComments';
 import { HeartIcon } from '@/components/ReactionIcons';
+import { useLoveReaction } from '@/hooks/useLoveReaction';
 import {
   clearLetterReply,
   deleteLetter,
@@ -12,10 +13,8 @@ import {
   REPLY_BODY_MAX,
   replySchema,
   replyToLetter,
-  toggleLetterReaction,
   type Letter,
 } from '@/lib/letters';
-import { getUserReactions, setUserReaction } from '@/lib/reactions-storage';
 
 interface NoteModalProps {
   letter: Letter;
@@ -30,14 +29,15 @@ export function NoteModal({ letter, isOwner, onClose }: NoteModalProps) {
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
-  const [heartActive, setHeartActive] = useState<boolean>(() =>
-    getUserReactions(letter.id).includes('heart'),
-  );
-  const [heartDelta, setHeartDelta] = useState(0);
-  const reactingRef = useRef(false);
+  const {
+    heartActive,
+    heartCount,
+    reactionError,
+    clearReactionError,
+    toggleLove,
+  } = useLoveReaction(letter.id, letter.reactions?.heart ?? 0);
 
-  const serverHeartCount = letter.reactions?.heart ?? 0;
-  const heartCount = Math.max(0, serverHeartCount + heartDelta);
+  const displayError = reactionError ?? actionError;
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
@@ -48,42 +48,6 @@ export function NoteModal({ letter, isOwner, onClose }: NoteModalProps) {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [onClose]);
-
-  async function handleToggleLove() {
-    if (reactingRef.current) {
-      return;
-    }
-
-    const prevActive = heartActive;
-    const nextActive = !prevActive;
-    const delta: 1 | -1 = nextActive ? 1 : -1;
-
-    setActionError(null);
-
-    // Avoid sending an invalid -1 decrement when Firestore is already at 0.
-    if (delta === -1 && serverHeartCount <= 0) {
-      setHeartActive(false);
-      setUserReaction(letter.id, 'heart', false);
-      return;
-    }
-
-    reactingRef.current = true;
-    setHeartActive(nextActive);
-    setHeartDelta((prev) => prev + delta);
-    setUserReaction(letter.id, 'heart', nextActive);
-
-    try {
-      await toggleLetterReaction(letter.id, 'heart', delta);
-      setHeartDelta((prev) => prev - delta);
-    } catch {
-      setHeartActive(prevActive);
-      setHeartDelta((prev) => prev - delta);
-      setUserReaction(letter.id, 'heart', prevActive);
-      setActionError('Could not save reaction.');
-    } finally {
-      reactingRef.current = false;
-    }
-  }
 
   async function handleSaveReply(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -172,7 +136,10 @@ export function NoteModal({ letter, isOwner, onClose }: NoteModalProps) {
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-hairline)] pt-4">
             <button
               type="button"
-              onClick={() => void handleToggleLove()}
+              onClick={() => {
+                setActionError(null);
+                void toggleLove();
+              }}
               aria-label={heartActive ? 'Remove Love reaction' : 'React with Love'}
               aria-pressed={heartActive}
               className={`reaction-chip control-flat inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1 text-xs ${
@@ -192,6 +159,7 @@ export function NoteModal({ letter, isOwner, onClose }: NoteModalProps) {
                   onClick={() => {
                     setReplyDraft(letter.reply?.body ?? '');
                     setActionError(null);
+                    clearReactionError();
                     setReplyOpen(true);
                   }}
                   className="control-flat cursor-pointer font-mono-meta text-xs text-[var(--ink-secondary)] underline-offset-4 hover:text-[var(--ink-primary)] hover:underline"
@@ -202,6 +170,7 @@ export function NoteModal({ letter, isOwner, onClose }: NoteModalProps) {
                   type="button"
                   onClick={() => {
                     setActionError(null);
+                    clearReactionError();
                     setConfirmingDelete(true);
                   }}
                   aria-label="Delete note"
@@ -213,9 +182,9 @@ export function NoteModal({ letter, isOwner, onClose }: NoteModalProps) {
             ) : null}
           </div>
 
-          {actionError && !replyOpen && !confirmingDelete ? (
+          {displayError && !replyOpen && !confirmingDelete ? (
             <p role="alert" className="mt-3 text-xs text-[var(--accent-danger)]">
-              {actionError}
+              {displayError}
             </p>
           ) : null}
         </div>

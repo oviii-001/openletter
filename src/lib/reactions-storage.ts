@@ -1,10 +1,9 @@
-import type { ReactionType } from '@/lib/letters';
-
 const STORAGE_KEY = 'openletter:reactions:v1';
 
-type ReactionMap = Record<string, ReactionType[]>;
+// Tolerates legacy `{ [letterId]: ['heart'] }` entries alongside boolean `true`.
+type ReactionStore = Record<string, boolean | string[]>;
 
-function readStore(): ReactionMap {
+function readStore(): ReactionStore {
   if (typeof window === 'undefined') {
     return {};
   }
@@ -14,13 +13,13 @@ function readStore(): ReactionMap {
       return {};
     }
     const parsed = JSON.parse(raw) as unknown;
-    return parsed && typeof parsed === 'object' ? (parsed as ReactionMap) : {};
+    return parsed && typeof parsed === 'object' ? (parsed as ReactionStore) : {};
   } catch {
     return {};
   }
 }
 
-function writeStore(store: ReactionMap): void {
+function writeStore(store: ReactionStore): void {
   if (typeof window === 'undefined') {
     return;
   }
@@ -32,33 +31,25 @@ function writeStore(store: ReactionMap): void {
 }
 
 /**
- * Returns the reactions the current browser has toggled on a given note.
+ * Returns whether the current browser has loved a given note.
  */
-export function getUserReactions(letterId: string): ReactionType[] {
-  const store = readStore();
-  const list = store[letterId];
-  return Array.isArray(list) ? list : [];
+export function hasLovedLetter(letterId: string): boolean {
+  const entry = readStore()[letterId];
+  if (entry === true) {
+    return true;
+  }
+  return Array.isArray(entry) && entry.includes('heart');
 }
 
 /**
- * Persists whether the current browser has toggled a reaction on a note.
+ * Persists whether the current browser has loved a note.
  */
-export function setUserReaction(
-  letterId: string,
-  type: ReactionType,
-  active: boolean,
-): void {
+export function setLovedLetter(letterId: string, loved: boolean): void {
   const store = readStore();
-  const current = new Set<ReactionType>(Array.isArray(store[letterId]) ? store[letterId] : []);
-  if (active) {
-    current.add(type);
+  if (loved) {
+    store[letterId] = true;
   } else {
-    current.delete(type);
-  }
-  if (current.size === 0) {
     delete store[letterId];
-  } else {
-    store[letterId] = Array.from(current);
   }
   writeStore(store);
 }

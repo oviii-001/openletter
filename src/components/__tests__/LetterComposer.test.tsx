@@ -31,7 +31,7 @@ const repliedLetter: Letter = {
     body: 'Means a lot. Carrying that into 2027.',
     repliedAt: new Date(Date.now() - 60_000),
   },
-  reactions: { heart: 3, fire: 1, laugh: 0, wow: 0, tears: 0 },
+  reactions: { heart: 3 },
   commentCount: 2,
   sortOrder: null,
 };

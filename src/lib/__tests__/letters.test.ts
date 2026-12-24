@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   COMMENT_BODY_MAX,
   createCommentSchema,
+  createEmptyReactions,
   createLetterSchema,
   formatLetterTimestamp,
   formatSenderAlias,
@@ -21,7 +22,7 @@ function makeLetter(overrides: Partial<Letter> & { id: string }): Letter {
     surface: 'paper',
     createdAt: new Date('2026-12-24T00:00:00Z'),
     reply: null,
-    reactions: { heart: 0, fire: 0, laugh: 0, wow: 0, tears: 0 },
+    reactions: { heart: 0 },
     commentCount: 0,
     sortOrder: null,
     ...overrides,
@@ -105,21 +106,21 @@ describe('sortLetters', () => {
   const older = makeLetter({
     id: 'older',
     createdAt: new Date('2026-12-20T00:00:00Z'),
-    reactions: { heart: 8, fire: 0, laugh: 0, wow: 0, tears: 0 },
+    reactions: { heart: 8 },
     commentCount: 1,
     sortOrder: 1,
   });
   const middle = makeLetter({
     id: 'middle',
     createdAt: new Date('2026-12-22T00:00:00Z'),
-    reactions: { heart: 2, fire: 0, laugh: 0, wow: 0, tears: 0 },
+    reactions: { heart: 2 },
     commentCount: 5,
     sortOrder: 0,
   });
   const newest = makeLetter({
     id: 'newest',
     createdAt: new Date('2026-12-24T00:00:00Z'),
-    reactions: { heart: 1, fire: 0, laugh: 0, wow: 0, tears: 0 },
+    reactions: { heart: 1 },
     commentCount: 0,
     sortOrder: null,
   });
@@ -152,5 +153,11 @@ describe('formatting helpers', () => {
     expect(formatLetterTimestamp(null)).toBe('just now');
     expect(formatLetterTimestamp(new Date(Date.now() - 10_000))).toBe('just now');
     expect(formatLetterTimestamp(new Date(Date.now() - 5 * 60_000))).toBe('5m ago');
+  });
+});
+
+describe('createEmptyReactions', () => {
+  it('initializes only the heart reaction key', () => {
+    expect(createEmptyReactions()).toEqual({ heart: 0 });
   });
 });

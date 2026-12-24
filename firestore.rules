@@ -9,7 +9,7 @@ rules_version = '2';
 // Collection: messages
 // Document ID: {messageId} (Firestore auto-generated ID)
 // Access: Publicly readable & anonymously creatable year-end message wall.
-//         Supports public reaction toggles and commentCount increments.
+//         Supports public heart reaction toggles and commentCount increments.
 //         Reply updates, commentCount decrements, and deletes are strictly
 //         restricted to the verified wall owner.
 // Fields:
@@ -27,9 +27,11 @@ rules_version = '2';
 //       Optional owner reply. When non-null, must contain exact keys:
 //         - body: string (required, length 1..500, trimmed length >= 1)
 //         - repliedAt: timestamp (required, must equal request.time on reply update)
-//   - reactions: map (optional for legacy compatibility; if present on create, all
-//       present keys must be int 0; public updates may step keys by -1, 0, or +1)
-//       Allowed keys only: 'heart' | 'fire' | 'laugh' | 'wow' | 'tears' (each int >= 0).
+//   - reactions: map (optional for legacy compatibility; new documents may only
+//       initialize 'heart' with int 0; public updates may toggle 'heart' only by
+//       +1 or -1 with floor 0). Legacy keys ('fire' | 'laugh' | 'wow' | 'tears')
+//       are allowed on existing documents for read/preservation compatibility only
+//       and cannot be created or modified.
 //   - commentCount: int (optional for legacy compatibility; if present on create, must
 //       be 0; public updates may increment by +1; owner updates may decrement by -1 >= 0).
 //   - sortOrder: int (optional for legacy compatibility; if present, must be int >= 0;
@@ -92,28 +94,9 @@ service cloud.firestore {
              value.trim().size() >= minLen;
     }
 
-    // Validate that a reaction key is either absent or int 0 (for create)
-    function isZeroOrAbsent(mapData, key) {
-      return !(key in mapData) || (mapData[key] is int && mapData[key] == 0);
-    }
-
-    // Validate that a reaction key is either absent or a non-negative int
-    function isNonNegIntOrAbsent(mapData, key) {
-      return !(key in mapData) || (mapData[key] is int && mapData[key] >= 0);
-    }
-
-    // Read a reaction count from a message document, defaulting absent keys/map to 0
-    function reactionCount(data, key) {
-      return (data.keys().hasAny(['reactions']) &&
-              data.reactions is map &&
-              data.reactions.keys().hasAny([key]))
-             ? data.reactions[key]
-             : 0;
-    }
-
     // Read commentCount from a message document, defaulting absent field to 0
     function commentCountValue(data) {
-      return data.keys().hasAny(['commentCount']) ? data.commentCount : 0;
+      return data.get('commentCount', 0);
     }
 
     // ===============================================================
@@ -138,22 +121,16 @@ service cloud.firestore {
 
     function isValidInitialReactions(reactions) {
       return reactions is map &&
-             reactions.keys().hasOnly(['heart', 'fire', 'laugh', 'wow', 'tears']) &&
-             isZeroOrAbsent(reactions, 'heart') &&
-             isZeroOrAbsent(reactions, 'fire') &&
-             isZeroOrAbsent(reactions, 'laugh') &&
-             isZeroOrAbsent(reactions, 'wow') &&
-             isZeroOrAbsent(reactions, 'tears');
+             reactions.keys().hasOnly(['heart']) &&
+             reactions.get('heart', 0) is int &&
+             reactions.get('heart', 0) == 0;
     }
 
     function isValidReactionsMap(reactions) {
       return reactions is map &&
              reactions.keys().hasOnly(['heart', 'fire', 'laugh', 'wow', 'tears']) &&
-             isNonNegIntOrAbsent(reactions, 'heart') &&
-             isNonNegIntOrAbsent(reactions, 'fire') &&
-             isNonNegIntOrAbsent(reactions, 'laugh') &&
-             isNonNegIntOrAbsent(reactions, 'wow') &&
-             isNonNegIntOrAbsent(reactions, 'tears');
+             reactions.get('heart', 0) is int &&
+             reactions.get('heart', 0) >= 0;
     }
 
     function isValidMessage(data) {
@@ -170,35 +147,26 @@ service cloud.firestore {
              (!('sortOrder' in data) || (data.sortOrder is int && data.sortOrder >= 0));
     }
 
-    function isValidReactionStep(oldData, newData, key) {
-      let oldVal = reactionCount(oldData, key);
-      let newVal = reactionCount(newData, key);
-      return oldVal is int &&
-             newVal is int &&
-             newVal >= 0 &&
-             (newVal == oldVal || newVal == oldVal + 1 || newVal == oldVal - 1);
+    // Inner step check invoked only after confirming newData.reactions is a map
+    function isValidHeartStep(oldData, newData) {
+      let hasOldReactions = 'reactions' in oldData && oldData.reactions is map;
+      let oldHeart = hasOldReactions ? oldData.reactions.get('heart', 0) : 0;
+      let newHeart = newData.reactions.get('heart', -1);
+      return (hasOldReactions
+               ? newData.reactions.diff(oldData.reactions).affectedKeys().hasOnly(['heart'])
+               : newData.reactions.keys().hasOnly(['heart'])) &&
+             oldHeart is int &&
+             newHeart is int &&
+             newHeart >= 0 &&
+             (newHeart == oldHeart + 1 || newHeart == oldHeart - 1);
     }
 
-    function reactionAbsDiff(oldData, newData, key) {
-      return math.abs(reactionCount(newData, key) - reactionCount(oldData, key));
-    }
-
-    // Path B: Public reaction toggle (each allowed key steps by -1, 0, or +1; at least one changes)
+    // Path B: Public heart reaction toggle (+1 or -1 only, floor 0)
     function isValidReactionToggle(oldData, newData) {
       return onlyChangedFields(['reactions']) &&
              'reactions' in newData &&
              newData.reactions is map &&
-             newData.reactions.keys().hasOnly(['heart', 'fire', 'laugh', 'wow', 'tears']) &&
-             isValidReactionStep(oldData, newData, 'heart') &&
-             isValidReactionStep(oldData, newData, 'fire') &&
-             isValidReactionStep(oldData, newData, 'laugh') &&
-             isValidReactionStep(oldData, newData, 'wow') &&
-             isValidReactionStep(oldData, newData, 'tears') &&
-             (reactionAbsDiff(oldData, newData, 'heart') +
-              reactionAbsDiff(oldData, newData, 'fire') +
-              reactionAbsDiff(oldData, newData, 'laugh') +
-              reactionAbsDiff(oldData, newData, 'wow') +
-              reactionAbsDiff(oldData, newData, 'tears')) >= 1;
+             isValidHeartStep(oldData, newData);
     }
 
     // Path C: Public commentCount increment (+1 only)
