@@ -1,36 +1,136 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Openletter
 
-## Getting Started
+A minimal, real-time anonymous message wall built for the end of 2026. Visitors drop advice, memories, questions, or random notes that publish straight to a public wall; only the owner can reply, pin, reorder, or moderate.
 
-First, run the development server:
+**Live:** [openletter-2026.web.app](https://openletter-2026.web.app)
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+![Openletter live preview](docs/preview.png)
+
+## Why I Built This
+
+I wanted a quiet, distraction-free year-end wall without accounts, ads, or bloated social chrome. Everything uses flat obsidian surfaces, `1px` hairlines, subtle accent reply bands, and an interactive ripple grid—zero drop shadows, zero nested cards.
+
+## Features
+
+- **Anonymous posting:** Write a note (3–500 characters) with an optional display alias (up to 32 characters). Validated with Zod on the client and enforced server-side in Firestore Security Rules, with a 15-second cooldown between posts.
+- **Google Keep-style masonry wall:** Real-time Firestore updates distributed left-to-right across responsive vertical columns via `ResizeObserver` so shorter notes pack tightly with no vertical row gaps.
+- **Love reactions:** Heart-only reaction toggle with optimistic UI, local persistence, rollback on error, double-click burst feedback, and atomic Firestore `increment(±1)` updates.
+- **Focus modal & public comments:** Click any note to read the full message, attached reply, and live anonymous comments thread (`messages/{id}/comments`, 1–300 chars, 5-second cooldown).
+- **Accent themes & ripple background:** Floating pill header with instant Red / Sky / Sage accent switching, one-click link copy, and a reduced-motion-aware pointer ripple grid.
+- **Owner controls (Google Sign-In):** Strictly gated to the verified owner email (`ismamhasanovi@gmail.com`) in both UI and `firestore.rules`:
+  - Attach, edit, or remove inline replies.
+  - Drag and drop cards across columns to persist a custom `sortOrder`.
+  - Toggle a **3D pushpin badge** (`pinned`) without changing a note's position on the wall.
+  - Delete spam notes or individual comments with atomic `commentCount` decrements.
+
+## Tech Stack
+
+| Layer | Technology |
+| --- | --- |
+| Framework | Next.js 16 (App Router, static export) |
+| UI | React 19, TypeScript (`strict: true`), Tailwind CSS v4 |
+| Validation | Zod v4 |
+| Backend & Hosting | Firebase Cloud Firestore, Firebase Auth (Google Sign-In), Firebase Hosting |
+| Testing | Vitest, React Testing Library, jsdom |
+| CI/CD | GitHub Actions (`ci.yml`, `deploy.yml`) |
+
+## Project Structure
+
+```text
+openletter/
+├── docs/
+│   └── preview.png               # Live site screenshot used in this README
+├── src/
+│   ├── app/
+│   │   ├── globals.css           # Design tokens, flat themes & animations
+│   │   ├── layout.tsx            # Geist fonts & metadata
+│   │   └── page.tsx              # Entry route
+│   ├── components/
+│   │   ├── BackgroundRippleEffect.tsx
+│   │   ├── CreateNoteForm.tsx    # Anonymous note composer
+│   │   ├── FloatingHeader.tsx    # Pill nav, accent switcher, copy link
+│   │   ├── NoteComments.tsx      # Real-time public comment thread
+│   │   ├── NoteModal.tsx         # Full-note dialog, replies & moderation
+│   │   ├── NoteTile.tsx          # Compact masonry card with drag & pin
+│   │   ├── OpenletterApp.tsx     # State orchestration & masonry layout
+│   │   ├── OwnerAuthButton.tsx   # Google Sign-In/Out for the wall owner
+│   │   └── ReactionIcons.tsx     # Heart, comment & 3D SVG pushpin icons
+│   ├── hooks/
+│   │   └── useLoveReaction.ts    # Optimistic reaction state & rollback
+│   └── lib/
+│       ├── firebase.ts           # Lazy Firebase app/db/auth initialization
+│       ├── letters.ts            # Domain schemas, mappers & Firestore API
+│       └── reactions-storage.ts  # LocalStorage tracking for loved notes
+├── firestore.rules               # Strict schema & owner-only rules
+├── firebase.json                 # Hosting headers, clean URLs & rules config
+└── .github/workflows/deploy.yml  # Build, test & deploy to Firebase
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Firestore Data Model & Security
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+All rules live in [`firestore.rules`](firestore.rules) with a default-deny fallback for everything else.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **`messages/{messageId}`** — public read and anonymous create (`body`, `category`, `senderAlias`, `surface`, `createdAt == request.time`, `reply: null`, `reactions: { heart: 0 }`, `commentCount: 0`).
+  - Public updates are restricted to incrementing/decrementing `reactions.heart` by exactly `±1` (floor `0`) or incrementing `commentCount` by `+1`.
+  - Owner-only updates (`email == ismamhasanovi@gmail.com` and `email_verified == true`) handle `reply`, `sortOrder`, `pinned`, `commentCount` decrements, and deletes.
+  - Legacy documents carrying older reaction keys (`fire`, `laugh`, `wow`, `tears`) or missing optional fields remain readable and updatable without breaking validation.
+- **`messages/{messageId}/comments/{commentId}`** — public read and anonymous create (only when the parent message exists), immutable (no updates), owner-only delete.
 
-## Learn More
+## Local Development
 
-To learn more about Next.js, take a look at the following resources:
+### Prerequisites
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- Node.js 22+
+- A Firebase project with Cloud Firestore and Authentication (Google provider) enabled
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### Setup
 
-## Deploy on Vercel
+1. Clone the repository and install dependencies:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+   ```bash
+   git clone https://github.com/oviii-001/openletter.git
+   cd openletter
+   npm install
+   ```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+2. Copy `.env.example` to `.env.local` and fill in your Firebase web app config:
+
+   ```bash
+   cp .env.example .env.local
+   ```
+
+   Required environment variables:
+
+   ```env
+   NEXT_PUBLIC_FIREBASE_API_KEY=
+   NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=
+   NEXT_PUBLIC_FIREBASE_PROJECT_ID=
+   NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=
+   NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=
+   NEXT_PUBLIC_FIREBASE_APP_ID=
+   ```
+
+3. Start the dev server:
+
+   ```bash
+   npm run dev
+   ```
+
+   Open [http://localhost:3000](http://localhost:3000).
+
+## Scripts
+
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start local Next.js dev server |
+| `npm run lint` | Run ESLint |
+| `npm test` | Run Vitest unit & component tests |
+| `npm run build` | Generate production static export into `out/` |
+
+## Deployment
+
+Pushes to `master` (or `main`) trigger [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml), which runs lint, TypeScript checks, tests, builds the static export (`output: "export"`), deploys to **Firebase Hosting** (`openletter-2026`), and releases [`firestore.rules`](firestore.rules) to Cloud Firestore.
+
+## Author
+
+Built by **Ismam Hasan Ovi** — [ismam-hasan-ovi.web.app](https://ismam-hasan-ovi.web.app/)
